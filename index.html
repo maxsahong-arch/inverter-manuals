@@ -45,6 +45,36 @@
       border-color: #38bdf8 !important;
       color: #38bdf8 !important;
     }
+    /* System overview */
+    .se-map{background:white;color:#191919;overflow:hidden;border-radius:14px;container-type:inline-size}
+    #sysSvg{display:block;width:100%;height:auto;background:white}
+    #sysSvg .se-type{stroke:none;fill:currentColor;text-anchor:middle;font-family:Arial,sans-serif}
+    #sysSvg [role=button]{cursor:pointer;transition:color .15s,opacity .15s}
+    #sysSvg [role=button]:hover,#sysSvg [role=button]:focus-visible{color:#0369a1}
+    #sysSvg [role=button]:focus-visible{outline:2px solid #0284c7;outline-offset:2px}
+    #seLCD:hover .se-key,#seLCD:focus-visible .se-key{fill:#e0f2fe}
+    #seLever{transform-box:fill-box;transform-origin:center;transition:transform .18s}
+    .se-off #seLever{transform:rotate(55deg)}
+    #sysSvg .se-off{opacity:.36}
+    .se-wire path{stroke:#777;marker-end:url(#seTip)}
+    .se-wire path.se-off{stroke-dasharray:4 4;marker-end:none}
+    #seMotion use{animation:seMove 1.75s linear infinite}
+    @keyframes seMove{to{stroke-dashoffset:-35}}
+    @media(prefers-reduced-motion:reduce){#seMotion{display:none}}
+    .se-controls{display:grid;grid-template-columns:repeat(5,1fr);border-top:1px solid #e1e5ea;background:#f9fafb}
+    .se-controls button{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:13px 1px;gap:4px;color:#17212b;font-size:13px;line-height:1.4;font-weight:700;min-width:0}
+    .se-controls button+button{border-inline-start:1px solid #e1e5ea}
+    .se-controls button:hover,.se-controls button:focus-visible{background:#e3f3ff;outline:2px solid #0284c7;outline-offset:-2px}
+    .se-controls b{font-size:11px;margin-left:6px;color:#047857}
+    .se-controls button[aria-pressed=false] b{color:#667085}
+    .se-controls small{font-size:12px;color:#475569;font-variant-numeric:tabular-nums;font-weight:500}
+    @container(max-width:620px){
+      .se-controls button{font-size:11px;gap:1px;padding:9px 0}
+      .se-controls b{display:block;margin:0;font-size:10px}
+      .se-controls small{font-size:10px;text-align:center}
+      .se-controls .se-soc{display:none}
+      #sysSvg{margin:8px 0}
+    }
   </style>
 </head>
 <body class="min-h-screen flex flex-col">
@@ -320,8 +350,8 @@
       <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
           <div>
-            <h2 class="text-lg font-bold" data-i18n="s6Title">6. 系统总览与实时动态能量流</h2>
-            <p class="text-xs text-slate-400 mt-0.5" data-i18n="s6Sub">点击逆变器正面 LCD 屏进入快速设置 · 点击底部黄色热点查看端子详图 · 点击任意断路器模拟分/合闸</p>
+            <h2 class="text-lg font-bold" data-i18n="s6Title">6. 系统总览与能量流模拟</h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="s6Sub">点击屏幕进入 LCD 设置，点击机身底部查看端子。下方开关可模拟通断，功率为示例值。</p>
           </div>
           <div class="flex flex-wrap gap-2">
             <button id="modeSelf" onclick="setSysMode('self')" class="px-3 py-1.5 rounded-xl border border-sky-400 bg-sky-500/20 text-sky-300 text-xs font-bold" data-i18n="modeSelf">自发自用</button>
@@ -331,94 +361,102 @@
           </div>
         </div>
 
-        <!-- 互动系统总览 SVG -->
-        <div class="bg-slate-950 rounded-2xl border border-slate-800 p-2 sm:p-4 overflow-hidden">
-          <svg id="sysSvg" viewBox="0 0 920 460" class="w-full h-auto">
-            <!-- 动态能量流连线 -->
-            <!-- PV -> Inverter -->
-            <path id="pathPvBase" d="M 160 120 L 395 120" stroke="#334155" stroke-width="6" fill="none" stroke-linecap="round"/>
-            <path id="pathPvFlow" d="M 160 120 L 395 120" stroke="#fbbf24" stroke-width="4" fill="none" class="flow-line"/>
-            <!-- Inverter -> Grid -->
-            <path id="pathGridBase" d="M 525 120 L 760 120" stroke="#334155" stroke-width="6" fill="none" stroke-linecap="round"/>
-            <path id="pathGridFlow" d="M 525 120 L 760 120" stroke="#38bdf8" stroke-width="4" fill="none" class="flow-line"/>
-            <!-- Inverter <-> Battery -->
-            <path id="pathBatBase" d="M 460 285 L 460 365 L 260 365" stroke="#334155" stroke-width="6" fill="none" stroke-linejoin="round"/>
-            <path id="pathBatFlow" d="M 460 285 L 460 365 L 260 365" stroke="#10b981" stroke-width="4" fill="none" class="flow-line"/>
-            <!-- Inverter -> Backup Load -->
-            <path id="pathBackBase" d="M 525 230 L 660 230 L 660 365 L 750 365" stroke="#334155" stroke-width="6" fill="none" stroke-linejoin="round"/>
-            <path id="pathBackFlow" d="M 525 230 L 660 230 L 660 365 L 750 365" stroke="#22d3ee" stroke-width="4" fill="none" class="flow-line"/>
-            <!-- GEN -> Inverter -->
-            <path id="pathGenBase" d="M 160 250 L 395 250" stroke="#334155" stroke-width="6" fill="none"/>
-            <path id="pathGenFlow" d="M 160 250 L 395 250" stroke="#fb923c" stroke-width="4" fill="none" opacity="0.25"/>
-
-            <!-- 5 个可点击断路器 -->
-            <g class="cursor-pointer" onclick="toggleSysBreaker('pv')">
-              <rect id="brkPvBox" x="255" y="100" width="52" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
-              <text x="281" y="118" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">PV</text>
-              <text id="brkPvTxt" x="281" y="132" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">ON</text>
-            </g>
-            <g class="cursor-pointer" onclick="toggleSysBreaker('ac')">
-              <rect id="brkAcBox" x="615" y="100" width="52" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
-              <text x="641" y="118" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">AC</text>
-              <text id="brkAcTxt" x="641" y="132" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">ON</text>
-            </g>
-            <g class="cursor-pointer" onclick="toggleSysBreaker('gen')">
-              <rect id="brkGenBox" x="255" y="230" width="52" height="40" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
-              <text x="281" y="248" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">GEN</text>
-              <text id="brkGenTxt" x="281" y="262" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">OFF</text>
-            </g>
-            <g class="cursor-pointer" onclick="toggleSysBreaker('bat')">
-              <rect id="brkBatBox" x="335" y="345" width="56" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
-              <text x="363" y="363" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">BAT</text>
-              <text id="brkBatTxt" x="363" y="377" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">ON</text>
-            </g>
-            <g class="cursor-pointer" onclick="toggleSysBreaker('backup')">
-              <rect id="brkBackBox" x="632" y="295" width="56" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
-              <text x="660" y="313" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">EPS</text>
-              <text id="brkBackTxt" x="660" y="327" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">ON</text>
-            </g>
-
-            <!-- 逆变器主机 (点击正面 LCD 打开模拟器 / 点击底部热区查看端子详图) -->
-            <g>
-              <rect x="395" y="70" width="130" height="215" rx="18" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
-              <text x="460" y="98" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">SE 3-6KHB</text>
-              <g class="cursor-pointer" onclick="openLcdModal()">
-                <rect x="415" y="112" width="90" height="62" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-                <text x="460" y="138" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">LCD</text>
-                <text id="invModeText" x="460" y="158" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">Self-Use</text>
+        <div class="se-map" dir="ltr">
+          <svg id="sysSvg" xmlns="http://www.w3.org/2000/svg" viewBox="0 -6 864 330" role="group" aria-labelledby="seTitle" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none">
+            <title id="seTitle" data-i18n="s6Title">6. 系统总览与能量流模拟</title>
+            <defs>
+              <marker id="seTip" markerUnits="userSpaceOnUse" markerWidth="14" markerHeight="14" refX="12" refY="7" orient="auto">
+                <path d="M0 0L12 7 0 14Z" fill="#191919" stroke="none"/>
+              </marker>
+              <g id="seTower" stroke-width="3.2">
+                <path d="M-26 108H26M-17 106L-6 47V43L0 37 6 43V47L17 106M-26 48H26M-23 48V55M23 48V55M-6 48L6 60M6 48L-6 60M-8 61H8L-10 72H10L-12 85H12L-14 97H14M-8 61L10 72M-12 85L14 97M-20 49L-8 59M20 49L8 59"/>
               </g>
-              <!-- 底部端子热区 -->
-              <g class="cursor-pointer" onclick="goStage(2)">
-                <rect x="405" y="232" width="110" height="42" rx="8" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" class="pulse-ring"/>
-                <text x="460" y="257" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700" data-i18n="tapBottomPort">底部端子详图</text>
+              <g id="sePlug" fill="#191919" stroke-width=".8">
+                <rect x="-4" width="8" height="15" rx="1"/><path stroke="#fff" stroke-width=".55" d="M-3 3H3M-3 5H3M-3 9H3M-2 12H2"/>
+              </g>
+              <g id="seGland" fill="#191919" stroke-width=".8">
+                <path d="M-7 0H7V4H6V10L4 12H-4L-6 10V4H-7Z"/>
+                <path d="M-6 4H6M-5 9H5M-3 5V8M0 5V8M3 5V8" stroke="#fff" stroke-width=".55"/>
+              </g>
+            </defs>
+            <g class="se-wire" stroke-width="1.15">
+              <path id="sePV" d="M117 78H258"/>
+              <path id="seBus" d="M399 78H566"/>
+              <path id="seLink" d="M574 78H602" style="marker-end:none"/><path id="seAC" d="M643 78H701"/>
+              <path id="seHome" d="M570 85V239"/>
+              <path id="seBAT" d="M309 157V225"/>
+              <path id="seEPS" d="M355 154V224H400"/>
+              <path id="seGEN" d="M113 222H192V120H258" visibility="hidden"/>
+            </g>
+            <g id="seMotion" stroke-width="2.8" stroke-dasharray="1 34" pointer-events="none"></g>
+            <g data-switch="pv" stroke-width="3.25">
+              <rect width="102" height="110" x="16" fill="transparent" stroke="none"/>
+              <circle cx="65.5" cy="35" r="8.5"/>
+              <path d="M65.5 17V21M65.5 49V53M47 35H51M80 35H84M53 22L56 25M75 45L78 48M53 48L56 45M75 25L78 22M24 93Q22 93 24 89L37 59H96L111 91Q112 93 110 93ZM57 60L52 92M77 60L83 92M33 69H100M28 80H105M61 94V100M73 94V100M55 100H80"/>
+            </g>
+            <g id="seDevice" fill="white" stroke-width="1.1">
+              <rect x="267" y="8" width="121" height="139" rx="10"/>
+              <rect x="269" y="10" width="117" height="135" rx="8" stroke-width=".7"/>
+              <rect x="271" y="12" width="113" height="131" rx="6" stroke-width="1.45"/>
+              <path d="M271 95H384M270 109V116" stroke-width=".9"/>
+              <g id="seLCD" tabindex="0" role="button" aria-label="LCD" onclick="openLcdModal()">
+                <rect x="272" y="14" width="111" height="80" rx="6" fill="transparent" stroke="none"/>
+                <rect class="se-key" x="304" y="33" width="47" height="38" rx="3"/>
+                <rect x="311.5" y="43" width="31.5" height="18.5"/>
+                <path d="M328 35L325 39H327L326 42L330 38H328Z" stroke="none" fill="currentColor"/>
+              </g>
+              <g id="seTerminals" tabindex="0" role="button" onclick="goStage(2)" aria-labelledby="sePortTitle">
+                <title id="sePortTitle" data-i18n="tapBottomPort">底部端子详图</title>
+                <rect x="272" y="96" width="111" height="64" fill="transparent" stroke="none"/>
+                <path d="M277 144H376V149H277Z" fill="currentColor"/>
+                <use href="#sePlug" x="284" y="150"/><use href="#sePlug" x="295" y="150"/>
+                <use href="#seGland" x="307" y="144"/><use href="#seGland" x="320" y="144"/>
+                <use href="#seGland" x="333" y="146"/><use href="#seGland" x="355" y="144"/>
+                <use href="#seGland" x="369" y="144"/>
               </g>
             </g>
-
-            <!-- PV 模块 -->
-            <rect x="40" y="80" width="120" height="80" rx="14" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
-            <text x="100" y="112" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">☀ PV Array</text>
-            <text id="lblPvKw" x="100" y="138" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">4.60 kW</text>
-
-            <!-- GEN 模块 -->
-            <rect x="40" y="210" width="120" height="80" rx="14" fill="#0f172a" stroke="#fb923c" stroke-width="2"/>
-            <text x="100" y="242" text-anchor="middle" fill="#fb923c" font-size="13" font-weight="800">⚙ GEN</text>
-            <text id="lblGenKw" x="100" y="268" text-anchor="middle" fill="#fed7aa" font-size="12" font-weight="700">0.00 kW</text>
-
-            <!-- Battery 模块 -->
-            <rect x="140" y="325" width="120" height="80" rx="14" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
-            <text x="200" y="357" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">🔋 48V BAT</text>
-            <text id="lblBatKw" x="200" y="383" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="700">2.04 kW · 78%</text>
-
-            <!-- Grid 模块 -->
-            <rect x="760" y="80" width="120" height="80" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
-            <text x="820" y="112" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">⏣ Grid</text>
-            <text id="lblGridKw" x="820" y="138" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="700">1.00 kW ↓</text>
-
-            <!-- Load / Backup 模块 -->
-            <rect x="750" y="325" width="130" height="80" rx="14" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
-            <text x="815" y="357" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="800">⌂ Backup Load</text>
-            <text id="lblLoadKw" x="815" y="383" text-anchor="middle" fill="#cffafe" font-size="12" font-weight="700">1.56 kW</text>
+            <g data-switch="ac">
+              <rect x="600" y="39" width="235" height="85" fill="transparent" stroke="none"/>
+              <use href="#seTower" x="730"/><use href="#seTower" x="797"/>
+              <g stroke-width="1.14" fill="white">
+                <path d="M611 54L622 51 634 59V71L639 74V94L621 100 605 91 607 68 611 66Z"/>
+                <path d="M611 54L623 62 634 59M623 62L621 100M607 68L619 75 622 74M623 87L637 82V92L633 94V85M612 69L613 61 620 65V73M608 82L613 85V91L608 88M626 64L630 63V69L626 70Z"/>
+                <path id="seLever" d="M615 72L625 69 630 74 619 78Z" fill="#191919"/>
+                <path d="M614 76V81M619 80V91M628 77V83M632 76V82M627 92V96" stroke-width="2"/>
+              </g>
+            </g>
+            <g data-switch="bat" stroke-width="2.5">
+              <rect x="267" y="221" width="76" height="56" stroke="none" fill="transparent"/>
+              <path d="M283 231V225H294V231M317 231V225H328V231"/>
+              <rect x="276.5" y="231.5" width="59" height="35.5" rx="3"/>
+              <path d="M283 241H293M288 236V246" stroke="#b83535" stroke-width="2"/>
+              <path d="M318 241H328" stroke-width="2"/>
+              <text x="306" y="258" class="se-type" font-size="13.5" style="font-family:Georgia,serif">48V DC</text>
+            </g>
+            <g data-switch="backup" stroke-width="4.2">
+              <rect x="379" y="179" width="110" height="100" fill="transparent" stroke="none"/>
+              <rect x="408" y="184.5" width="28" height="53" rx="5"/>
+              <path d="M418 194H425M418 201H425M418 208H425" stroke-width="2.5"/>
+              <circle cx="422" cy="223" r="5" stroke-width="2.8"/>
+              <path d="M436 230H441Q452 230 452 218V210M446 198V204A6 6 0 0 0 458 204V198M443 198H461M448 192V198M456 192V198"/>
+              <rect x="380" y="248.5" width="106.5" height="24" stroke-width=".9"/>
+              <text class="se-type" x="433" y="269" font-size="21" font-weight="500">BACKUP</text>
+            </g>
+            <path id="seHouse" d="M544 273L572 245 601 273M553 274V298H592V274M565 297V269H580V297" stroke-width="4.5"/>
+            <g id="seGenerator" data-switch="gen" stroke-width="3" visibility="hidden">
+              <rect x="25" y="187" width="85" height="89" fill="transparent" stroke="none"/>
+              <rect x="29" y="200" width="77" height="45" rx="6"/>
+              <path d="M39 245V250M96 245V250M50 199V193H78V199M79 212H96M79 220H96M79 228H96"/>
+              <circle cx="53" cy="222" r="14"/><path d="M45 222Q49 212 53 222T61 222" stroke-width="2"/>
+              <text class="se-type" x="68" y="272" font-size="17">GEN</text>
+            </g>
+            <g stroke-width="1.55" font-size="19">
+              <circle cx="290" cy="182" r="11.5"/><circle cx="371" cy="182" r="11.5"/>
+              <circle cx="590" cy="163" r="11.5"/><circle cx="670" cy="55" r="11.5"/>
+              <g class="se-type"><text x="290" y="189">2</text><text x="371" y="189">1</text><text x="590" y="170">1</text><text x="670" y="62">3</text></g>
+            </g>
           </svg>
+          <div class="se-controls"></div>
         </div>
 
         <div class="flex justify-between mt-5">
@@ -488,8 +526,8 @@
         openLcdBtn: '🖥️ 打开 LCD 快速设置模拟器 (密码: admin)',
         s5LedTitle: '5.2 LED 指示灯状态速查',
         led1: '绿灯常亮 — 并网运行', led2: '绿灯闪烁 — 待机', led3: '蓝灯常亮 — 离网运行', led4: '红灯常亮 — 故障告警',
-        s6Title: '6. 系统总览与实时动态能量流',
-        s6Sub: '点击逆变器正面 LCD 屏进入快速设置 · 点击底部黄色热点查看端子详图 · 点击任意断路器模拟分/合闸',
+        s6Title: '6. 系统总览与能量流模拟',
+        s6Sub: '点击屏幕进入 LCD 设置，点击机身底部查看端子。下方开关可模拟通断，功率为示例值。',
         modeSelf: '自发自用', modeFeed: '并网优先', modeBack: '备电优先', modeOff: '离网模式',
         tapBottomPort: '底部端子详图',
         prevBtn: '← 上一步', nextSimpleBtn: '下一步 →',
@@ -526,8 +564,8 @@
         openLcdBtn: '🖥️ Open LCD Quick Setup Simulator (Password: admin)',
         s5LedTitle: '5.2 LED Indicator Status',
         led1: 'Green ON — On-Grid', led2: 'Green Blink — Standby', led3: 'Blue ON — Off-Grid', led4: 'Red ON — Fault',
-        s6Title: '6. System Overview & Live Energy Flow',
-        s6Sub: 'Tap inverter LCD for Quick Setup · Tap yellow bottom zone for Terminals · Tap breakers to toggle',
+        s6Title: '6. System overview & energy flow simulation',
+        s6Sub: 'Tap the LCD for setup or the inverter base for terminals. Use the switches below to simulate circuits. Power values are illustrative.',
         modeSelf: 'Self-Use', modeFeed: 'Feed-in First', modeBack: 'Backup First', modeOff: 'Off-Grid',
         tapBottomPort: 'Bottom Terminals',
         prevBtn: '← Prev', nextSimpleBtn: 'Next →',
@@ -564,8 +602,8 @@
         openLcdBtn: '🖥️ فتح محاكي LCD (كلمة المرور: admin)',
         s5LedTitle: '5.2 حالة مؤشرات LED',
         led1: 'أخضر ثابت — متصل بالشبكة', led2: 'أخضر وميض — استعداد', led3: 'أزرق ثابت — خارج الشبكة', led4: 'أحمر ثابت — خطأ',
-        s6Title: '6. نظرة عامة وتدفق الطاقة المباشر',
-        s6Sub: 'انقر على شاشة LCD للإعداد السريع · انقر على المنطقة السفلية للأطراف',
+        s6Title: '6. نظرة عامة ومحاكاة تدفق الطاقة',
+        s6Sub: 'اضغط على الشاشة للإعداد أو أسفل العاكس لعرض الأطراف. استخدم المفاتيح أدناه للمحاكاة. قيم القدرة توضيحية.',
         modeSelf: 'الاستهلاك الذاتي', modeFeed: 'أولوية الشبكة', modeBack: 'الاحتياطي', modeOff: 'خارج الشبكة',
         tapBottomPort: 'الأطراف السفلية',
         prevBtn: '← السابق', nextSimpleBtn: 'التالي →',
@@ -602,8 +640,8 @@
         openLcdBtn: '🖥️ Mở trình mô phỏng LCD (Mật khẩu: admin)',
         s5LedTitle: '5.2 Trạng thái đèn LED',
         led1: 'Xanh lá sáng — Hòa lưới', led2: 'Xanh lá nháy — Chờ', led3: 'Xanh dương — Độc lập', led4: 'Đỏ sáng — Lỗi',
-        s6Title: '6. Tổng quan hệ thống & Dòng năng lượng',
-        s6Sub: 'Chạm màn hình LCD để cài đặt nhanh · Chạm đáy biến tần để xem cổng',
+        s6Title: '6. Tổng quan và mô phỏng dòng năng lượng',
+        s6Sub: 'Chạm LCD để cài đặt hoặc đáy biến tần để xem cổng. Dùng công tắc bên dưới để mô phỏng. Công suất chỉ mang tính minh họa.',
         modeSelf: 'Tự tiêu thụ', modeFeed: 'Ưu tiên hòa lưới', modeBack: 'Ưu tiên dự phòng', modeOff: 'Độc lập',
         tapBottomPort: 'Cổng phía dưới',
         prevBtn: '← Trước', nextSimpleBtn: 'Tiếp →',
@@ -1142,39 +1180,66 @@
         const b = document.getElementById(id);
         if (b) b.className = `px-3 py-1.5 rounded-xl border text-xs font-bold transition ${k === m ? 'border-sky-400 bg-sky-500/20 text-sky-300' : 'border-slate-700 bg-slate-800 text-slate-300'}`;
       });
-      const invTxt = document.getElementById('invModeText');
-      if (invTxt) invTxt.textContent = m === 'self' ? 'Self-Use' : m === 'feed' ? 'Feed-in' : m === 'backup' ? 'Backup' : 'Off-Grid';
+      for(const [key,id] of Object.entries(ids))document.getElementById(id).setAttribute('aria-pressed',String(key===m));
       updateSysFlow();
     }
 
+    const seLabels = {pv:'PV',bat:'BAT',backup:'BACKUP',ac:'GRID',gen:'GEN'};
+    const seButtons = {};
+    const seEl = id => document.getElementById('se'+id);
+    for(const [key,label] of Object.entries(seLabels)){
+      const button = document.createElement('button');
+      button.type='button';
+      button.innerHTML='<span>'+label+'<b></b></span><small></small>';
+      button.onclick=()=>toggleSysBreaker(key);
+      document.querySelector('.se-controls').append(button);
+      seButtons[key]=button;
+    }
+    for(const item of document.querySelectorAll('#sysSvg [data-switch]')){
+      const k=item.dataset.switch;
+      item.setAttribute('role','button');
+      item.setAttribute('tabindex','0');
+      item.setAttribute('aria-label',seLabels[k]);
+      item.onclick=()=>toggleSysBreaker(k);
+    }
+    document.querySelectorAll('#sysSvg [role=button]').forEach(el=>el.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){ e.preventDefault();if(!e.repeat)el.dispatchEvent(new MouseEvent('click')); }
+    }));
+    for(const path of document.querySelectorAll('.se-wire path')){
+      const dot=document.createElementNS('http://www.w3.org/2000/svg','use');
+      dot.setAttribute('href','#'+path.id);
+      seEl('Motion').append(dot);
+      path.motion=dot;
+    }
     function toggleSysBreaker(k) {
-      sysBreakers[k] = !sysBreakers[k];
-      const map = { pv: ['brkPvBox', 'brkPvTxt'], ac: ['brkAcBox', 'brkAcTxt'], bat: ['brkBatBox', 'brkBatTxt'], backup: ['brkBackBox', 'brkBackTxt'], gen: ['brkGenBox', 'brkGenTxt'] };
-      const [boxId, txtId] = map[k];
-      const box = document.getElementById(boxId);
-      const txt = document.getElementById(txtId);
-      if (box && txt) {
-        box.setAttribute('fill', sysBreakers[k] ? '#064e3b' : '#450a0a');
-        box.setAttribute('stroke', sysBreakers[k] ? '#10b981' : '#ef4444');
-        txt.textContent = sysBreakers[k] ? 'ON' : 'OFF';
-        txt.setAttribute('fill', sysBreakers[k] ? '#6ee7b7' : '#fca5a5');
-      }
+      sysBreakers[k]=!sysBreakers[k];
       updateSysFlow();
     }
-
     function updateSysFlow() {
-      const setOpacity = (id, on) => { const e = document.getElementById(id); if (e) e.style.opacity = on ? '1' : '0.1'; };
-      setOpacity('pathPvFlow', sysBreakers.pv);
-      setOpacity('pathGridFlow', sysBreakers.ac && sysMode !== 'offgrid');
-      setOpacity('pathBatFlow', sysBreakers.bat);
-      setOpacity('pathBackFlow', sysBreakers.backup);
-      setOpacity('pathGenFlow', sysBreakers.gen);
-
-      document.getElementById('lblPvKw').textContent = sysBreakers.pv ? '4.60 kW' : '0.00 kW';
-      document.getElementById('lblGridKw').textContent = (sysBreakers.ac && sysMode !== 'offgrid') ? (sysMode === 'feed' ? '2.40 kW ↑' : '1.00 kW ↓') : '0.00 kW';
-      document.getElementById('lblBatKw').textContent = sysBreakers.bat ? '2.04 kW · 78%' : 'OFF';
-      document.getElementById('lblLoadKw').textContent = sysBreakers.backup ? '1.56 kW' : '0.00 kW';
-      document.getElementById('lblGenKw').textContent = sysBreakers.gen ? '1.80 kW' : '0.00 kW';
+      const {pv,bat,backup,ac,gen}=sysBreakers;
+      const grid=ac&&sysMode!=='offgrid';
+      const active={pv,bat,backup,ac:grid,gen};
+      const values={pv:'4.60',bat:'2.04',backup:'1.56',ac:sysMode==='feed'?'2.40 ↑':'1.00 ↓',gen:'1.80'};
+      for(const [key,button] of Object.entries(seButtons)){
+        const on=sysBreakers[key];
+        const icon=document.querySelector('#sysSvg [data-switch="'+key+'"]');
+        icon.classList.toggle('se-off',!active[key]);
+        for(const el of [button,icon])el.setAttribute('aria-pressed',String(on));
+        button.querySelector('b').textContent=on?'ON':'OFF';
+        button.querySelector('small').innerHTML=active[key]?values[key].replace(/ ([↑↓])/,' kW $1')+(key==='ac'?'':' kW')+(key==='bat'?'<span class="se-soc"> · 78%</span>':''):'0.00 kW';
+      }
+      seEl('Generator').setAttribute('visibility',gen?'visible':'hidden');
+      seEl('GEN').setAttribute('visibility',gen?'visible':'hidden');
+      // Align the grid arrow and moving dots with the selected import/export example.
+      seEl('AC').setAttribute('d',grid&&sysMode!=='feed'?'M701 78H643':'M643 78H701');
+      const bus=pv||bat||gen;
+      seEl('Link').setAttribute('d',grid&&sysMode!=='feed'?'M602 78H574':'M574 78H602');
+      for(const [name,on] of Object.entries({PV:pv,Link:grid,AC:grid,BAT:bat,EPS:backup,GEN:gen,Home:grid,Bus:bus||grid})){
+        const path=seEl(name);
+        path.classList.toggle('se-off',!on);
+        path.motion.style.display=on?'':'none';
+      }
+      seEl('House').classList.toggle('se-off',!grid);
     }
 
     // ==================== 进度与重置 ====================
