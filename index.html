@@ -80,12 +80,14 @@ SOFTWARE.
     #seLCD:is(:hover,:focus-visible) .se-display{animation:none;fill:#38bdf8;filter:drop-shadow(0 0 5px #38bdf8)}
     #seLCD:is(:hover,:focus-visible) .se-prompt{fill:#cfedff}
     @media(prefers-reduced-motion:reduce){.se-display{animation:none}}
-    .se-scroll{overflow-x:auto}
-    .se-actions{display:none}
-    @container(max-width:650px){
-      .se-actions{display:flex;justify-content:flex-end;gap:4px;padding:5px 9px;border-top:1px solid #e2e8f0}
-      .se-actions button{font:600 12px Arial,sans-serif;color:#0369a1;min-height:38px;padding:0 6px}
-      .se-scroll.zoomed #sysSvg{min-width:740px}
+    #stage6 .se-map{margin-inline:-12px}
+    #seCT{pointer-events:none}
+    @media(max-width:639px){
+      #stage6 .se-map{margin-inline:-28px;border-radius:0}
+      #stage6 #sysSvg{padding-block:6px}
+      #stage6 .power .state{font-size:16px}
+      #stage6 .power .watts{font-size:17px}
+      #stage6 .power[data-power=bat] .watts{font-size:15px}
     }
     #seLever{transform-box:fill-box;transform-origin:center;transition:transform .18s}
     .se-off #seLever{transform:rotate(55deg)}
@@ -400,7 +402,6 @@ SOFTWARE.
         </div>
 
         <div class="se-map" dir="ltr">
-          <div class="se-scroll">
           <svg id="sysSvg" xmlns="http://www.w3.org/2000/svg" viewBox="-14 -10 878 421" role="group" aria-labelledby="seTitle" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" fill="none">
             <title id="seTitle" data-i18n="s6Title">6. 系统总览与能量流模拟</title>
             <defs>
@@ -420,9 +421,9 @@ SOFTWARE.
             </defs>
             <g class="se-wire" stroke-width="1.15">
               <path id="sePV" d="M117 78H258"/>
-              <path id="seBus" d="M399 78H566"/>
-              <path id="seLink" d="M574 78H602" style="marker-end:none"/><path id="seAC" d="M643 78H701"/>
-              <path id="seHome" d="M570 85V240"/>
+              <path id="seBus" d="M399 78H506"/>
+              <path id="seLink" d="M514 78H546" style="marker-end:none"/><path id="seAC" d="M588 78H721"/>
+              <path id="seHome" d="M510 85V180H572V240"/>
               <path id="seBAT" d="M309 157V170H253V203H280V221"/>
               <path id="seEPS" d="M355 154V170H403V205H374V272H405"/>
               <path id="seGEN" d="M113 272H192V120H258"/>
@@ -464,16 +465,32 @@ SOFTWARE.
             
             <text class="se-type se-caption" x="328" y="185">Hybrid Inverter</text>
             <g data-switch="ac">
-              <text class="se-type se-caption" x="627" y="137">AC Breaker</text>
-              <text class="se-type se-caption" x="763" y="137">Utility Grid</text>
-              <rect x="600" y="39" width="235" height="85" fill="transparent" stroke="none"/>
-              <use href="#seTower" x="730"/><use href="#seTower" x="797"/>
-              <g stroke-width="1.14" fill="white">
+              <text class="se-type se-caption" x="567" y="137">AC Breaker</text>
+              <text class="se-type se-caption" x="786" y="137">Utility Grid</text>
+              <rect x="534" y="48" width="71" height="72" fill="transparent" stroke="none"/>
+              <use href="#seTower" x="753"/><use href="#seTower" x="820"/>
+              <g transform="translate(-55 0)" stroke-width="1.14" fill="white">
                 <path d="M611 54L622 51 634 59V71L639 74V94L621 100 605 91 607 68 611 66Z"/>
                 <path d="M611 54L623 62 634 59M623 62L621 100M607 68L619 75 622 74M623 87L637 82V92L633 94V85M612 69L613 61 620 65V73M608 82L613 85V91L608 88M626 64L630 63V69L626 70Z"/>
                 <path id="seLever" d="M615 72L625 69 630 74 619 78Z" fill="#191919"/>
                 <path d="M614 76V81M619 80V91M628 77V83M632 76V82M627 92V96" stroke-width="2"/>
               </g>
+            </g>
+            <!-- Grid-side CT. The fixed polarity arrow is independent of simulated power direction. -->
+            <g id="seCT" role="img" aria-label="CT Sensor · Grid → Inverter">
+              <title>CT Sensor · Grid → Inverter</title>
+              <path d="M369 158V161H418V211H715V111H667V102" stroke="white" stroke-width="5"/>
+              <path id="ctSignal" d="M369 158V161H418V211H715V111H667V102" stroke="#087fc5" stroke-width="2.2" stroke-dasharray="5 5"/>
+              <circle cx="369" cy="158" r="3.1" fill="#087fc5" stroke="white"/>
+              <g stroke-width="2.4" stroke="#172534">
+                <rect x="661" y="95" width="12" height="8" rx="2" fill="#dceafa"/>
+                <path d="M647 77V63Q647 57 653 57H681Q687 57 687 63V77H677V69Q677 67 675 67H659Q657 67 657 69V77Z" fill="#e1edf7"/>
+                <path d="M647 80H657V86Q657 89 660 89H674Q677 89 677 86V80H687V93Q687 99 681 99H653Q647 99 647 93Z" fill="#d5e5f3"/>
+                <rect x="643" y="72" width="7" height="12" rx="2" fill="#536b80"/>
+                <path d="M685 72H691V84H685" fill="#e1edf7"/>
+              </g>
+              <path id="ctPolarity" d="M689 41H645M655 32L645 41 655 50" stroke="#087fc5" stroke-width="3.6"/>
+              <text class="se-type se-caption" x="664" y="137">CT Sensor</text>
             </g>
             <g data-switch="bat" stroke-width="2">
               <rect x="218" y="224" width="124" height="120" fill="transparent" stroke="none"/>
@@ -485,7 +502,7 @@ SOFTWARE.
               <path d="M281 248v4" stroke="#667681" stroke-width="3"/>
               <path d="M297 246v4m-2.6-2a3.6 3.6 0 1 0 5.2 0" stroke="white" stroke-width="1.3"/>
               <path d="M282 262l-8 12h6l-2 8 9-13h-7Z" fill="currentColor" stroke="none"/>
-              <text x="280" y="297" class="se-type" font-size="13" font-weight="600">48V DC</text>
+              <text x="280" y="297" class="se-type" font-size="12.8" font-weight="600">51.2V DC</text>
               <text class="se-type se-caption" x="280" y="335">Lithium Battery</text>
             </g>
             <g data-switch="backup" transform="translate(6 48)" stroke-width="4.2">
@@ -508,12 +525,6 @@ SOFTWARE.
               <text class="se-type se-caption" x="68" y="285">Generator</text>
             </g>
           </svg>
-          </div>
-          <div class="se-actions">
-
-            <button type="button" aria-pressed="false" onclick="const box=this.parentNode.previousElementSibling;const z=box.classList.toggle('zoomed');this.setAttribute('aria-pressed',z);this.textContent=zoomLabel(z);box.scrollLeft=z?340-box.clientWidth/2:0">放大图解</button>
-          </div>
-
         </div>
 
         <div class="flex justify-between mt-5">
@@ -719,7 +730,6 @@ SOFTWARE.
       return dict[key] || i18n.en[key] || key;
     }
 
-    function zoomLabel(z){return ({zh:['放大图解','适应屏幕'],en:['Zoom in','Fit diagram'],vi:['Phóng to','Thu nhỏ'],ar:['تكبير','تصغير']})[currentLang][Number(z)]}
     function switchLanguage(lang) {
       document.documentElement.lang=lang;
       currentLang = lang;
@@ -728,7 +738,6 @@ SOFTWARE.
         const k = el.getAttribute('data-i18n');
         if (k) el.textContent = t(k);
       });
-      document.querySelector('.se-actions button').textContent=zoomLabel(document.querySelector('.se-scroll').classList.contains('zoomed'));
       const hint={zh:'点击 LCD 进入快速设置指导',en:'Quick Setup Guide',ar:'دليل الإعداد السريع',vi:'Hướng dẫn cài đặt nhanh'}[lang];
       document.getElementById('lcdHint').textContent=hint;
       document.getElementById('seLCD').setAttribute('aria-label',hint);
@@ -1261,7 +1270,7 @@ SOFTWARE.
     const seButtons = {};
     const seEl = id => document.getElementById('se'+id);
     for(const [key,label] of Object.entries(seLabels)){
-      const [x,y]={pv:[67,147],bat:[280,345],backup:[439,345],ac:[763,147],gen:[68,345]}[key];
+      const [x,y]={pv:[67,147],bat:[280,345],backup:[439,345],ac:[786,147],gen:[68,345]}[key];
       const button=document.createElementNS('http://www.w3.org/2000/svg','g');
       button.setAttribute('class','power');
       button.setAttribute('transform','translate('+x+' '+y+')');
@@ -1315,8 +1324,8 @@ SOFTWARE.
         button.setAttribute('aria-label',state+' '+watts);
       }
       // Align the grid arrow and moving dots with the selected import/export example.
-      seEl('AC').setAttribute('d',grid&&sysMode!=='feed'?'M701 78H643':'M643 78H701');
-      seEl('Link').setAttribute('d',grid&&sysMode!=='feed'?'M602 78H574':'M574 78H602');
+      seEl('AC').setAttribute('d',grid&&sysMode!=='feed'?'M721 78H588':'M588 78H721');
+      seEl('Link').setAttribute('d',grid&&sysMode!=='feed'?'M546 78H514':'M514 78H546');
       for(const [name,on] of Object.entries({PV:pv,Link:grid,AC:grid,BAT:bat,EPS:active.backup,GEN:gen,Home:grid,Bus:bus||grid})){
         const path=seEl(name);
         path.classList.toggle('se-off',!on);
