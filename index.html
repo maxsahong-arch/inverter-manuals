@@ -1,0 +1,1211 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SE 3-6KHB-D1 / LV-ECO-II Interactive Install Guide</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; font-family: 'Inter', system-ui, -apple-system, sans-serif; }
+    body {
+      background: #0b1120;
+      color: #f1f5f9;
+      background-image:
+        linear-gradient(to right, rgba(30, 41, 59, 0.35) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(30, 41, 59, 0.35) 1px, transparent 1px);
+      background-size: 28px 28px;
+    }
+    .flow-line {
+      stroke-dasharray: 10 10;
+      animation: flowDash 1s linear infinite;
+    }
+    .flow-reverse {
+      stroke-dasharray: 10 10;
+      animation: flowDashRev 1s linear infinite;
+    }
+    @keyframes flowDash {
+      from { stroke-dashoffset: 20; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes flowDashRev {
+      from { stroke-dashoffset: 0; }
+      to { stroke-dashoffset: 20; }
+    }
+    .pulse-ring {
+      animation: pulseRing 2s ease-in-out infinite;
+      transform-origin: center;
+    }
+    @keyframes pulseRing {
+      0%, 100% { opacity: 0.9; stroke-width: 2.5; }
+      50% { opacity: 0.3; stroke-width: 6; }
+    }
+    .tab-active {
+      background: rgba(14, 165, 233, 0.16);
+      border-color: #38bdf8 !important;
+      color: #38bdf8 !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- 顶部导航栏 -->
+  <header class="sticky top-0 z-40 bg-slate-950/90 backdrop-blur border-b border-slate-800">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 py-3 flex flex-col gap-3">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-3">
+          <div class="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/50 flex items-center justify-center text-amber-400 font-bold text-xl">⚡</div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-base sm:text-lg font-bold tracking-tight" data-i18n="appTitle">SE 3-6KHB-D1 / LV-ECO-II 安装引导</h1>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-semibold bg-amber-500/15 border border-amber-500/40 text-amber-300">V1.2 · 3K/3.6K/5K/6K</span>
+            </div>
+            <p class="text-xs text-slate-400 mt-0.5">48V DC · MPPT×2 · IP66 · EPS &lt;10ms</p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 flex-wrap">
+          <!-- 语言切换 -->
+          <div class="flex items-center gap-1.5 bg-slate-900 border border-slate-700 rounded-xl px-2.5 py-1.5">
+            <span class="text-sm">🌐</span>
+            <select id="langSelect" onchange="switchLanguage(this.value)" class="bg-transparent text-xs sm:text-sm font-medium text-slate-200 focus:outline-none cursor-pointer">
+              <option value="zh" class="bg-slate-900">中文 (ZH)</option>
+              <option value="en" class="bg-slate-900">English (EN)</option>
+              <option value="ar" class="bg-slate-900">العربية (AR)</option>
+              <option value="vi" class="bg-slate-900">Tiếng Việt (VI)</option>
+              <optgroup label="More Languages" class="bg-slate-900">
+                <option value="es" class="bg-slate-900">Español (ES)</option>
+                <option value="fr" class="bg-slate-900">Français (FR)</option>
+                <option value="de" class="bg-slate-900">Deutsch (DE)</option>
+                <option value="pt" class="bg-slate-900">Português (PT)</option>
+                <option value="ru" class="bg-slate-900">Русский (RU)</option>
+                <option value="hi" class="bg-slate-900">हिन्दी (HI)</option>
+              </optgroup>
+            </select>
+          </div>
+          <!-- 总进度 -->
+          <div class="flex items-center gap-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-1.5">
+            <span class="text-xs text-slate-400" data-i18n="progressLabel">总进度</span>
+            <div class="w-20 sm:w-28 h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="overallBar" class="h-full bg-emerald-400 transition-all duration-300" style="width:0%"></div>
+            </div>
+            <span id="overallPct" class="text-xs font-bold text-emerald-400">0%</span>
+          </div>
+          <button onclick="resetAllProgress()" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 transition" data-i18n="resetBtn">重置</button>
+        </div>
+      </div>
+
+      <!-- 6 大流程标签 -->
+      <nav class="flex items-center gap-2 overflow-x-auto pb-1">
+        <button id="nav1" onclick="goStage(1)" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs sm:text-sm font-medium text-slate-300 hover:border-slate-500 transition" data-i18n="nav1">1. 安装准备</button>
+        <button id="nav2" onclick="goStage(2)" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs sm:text-sm font-medium text-slate-300 hover:border-slate-500 transition" data-i18n="nav2">2. 底部端子</button>
+        <button id="nav3" onclick="goStage(3)" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs sm:text-sm font-medium text-slate-300 hover:border-slate-500 transition" data-i18n="nav3">3. 8步接线</button>
+        <button id="nav4" onclick="goStage(4)" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs sm:text-sm font-medium text-slate-300 hover:border-slate-500 transition" data-i18n="nav4">4. 检查核验</button>
+        <button id="nav5" onclick="goStage(5)" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs sm:text-sm font-medium text-slate-300 hover:border-slate-500 transition" data-i18n="nav5">5. 上电设置</button>
+        <button id="nav6" onclick="goStage(6)" class="nav-btn shrink-0 px-3.5 py-2 rounded-xl border border-slate-700 bg-slate-900 text-xs sm:text-sm font-medium text-slate-300 hover:border-slate-500 transition" data-i18n="nav6">6. 系统总览</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 py-5">
+
+    <!-- ==================== STAGE 1: 安装准备 ==================== -->
+    <section id="stage1" class="hidden space-y-5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <h2 class="text-lg font-bold mb-1" data-i18n="s1Title">1.1 开箱配件核对清单 (Packing List A–J)</h2>
+        <p class="text-xs text-slate-400 mb-4" data-i18n="s1Sub">安装前请逐项核对配件是否齐全</p>
+        <div id="packingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+          <h3 class="text-base font-bold mb-3" data-i18n="s1ClearTitle">1.2 散热间隙要求 (mm)</h3>
+          <svg viewBox="0 0 360 240" class="w-full h-auto bg-slate-950 rounded-xl border border-slate-800">
+            <rect x="130" y="70" width="100" height="100" rx="12" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+            <rect x="155" y="90" width="50" height="30" rx="4" fill="#0f172a" stroke="#64748b"/>
+            <text x="180" y="145" text-anchor="middle" fill="#cbd5e1" font-size="11" font-weight="600">Inverter</text>
+            <!-- 箭头标注 -->
+            <line x1="180" y1="70" x2="180" y2="25" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrY)"/>
+            <text x="180" y="18" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">≥ 500 mm</text>
+            <line x1="180" y1="170" x2="180" y2="215" stroke="#fbbf24" stroke-width="2" marker-end="url(#arrY)"/>
+            <text x="180" y="230" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">≥ 600 mm</text>
+            <line x1="130" y1="120" x2="65" y2="120" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrB)"/>
+            <text x="35" y="124" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">≥ 600</text>
+            <line x1="230" y1="120" x2="295" y2="120" stroke="#38bdf8" stroke-width="2" marker-end="url(#arrB)"/>
+            <text x="325" y="124" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">≥ 600</text>
+            <defs>
+              <marker id="arrY" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#fbbf24"/></marker>
+              <marker id="arrB" markerWidth="6" markerHeight="6" refX="3" refY="3" orient="auto"><path d="M0,0 L6,3 L0,6 Z" fill="#38bdf8"/></marker>
+            </defs>
+          </svg>
+        </div>
+        <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6 flex flex-col justify-between">
+          <div>
+            <h3 class="text-base font-bold mb-3" data-i18n="s1MountTitle">1.3 壁挂打孔与安全提示</h3>
+            <ul class="space-y-2 text-sm text-slate-300">
+              <li class="p-3 rounded-xl bg-slate-950 border border-slate-800">🔩 <strong class="text-amber-300">Φ10 × 60 mm</strong> — <span data-i18n="s1Mount1">3×M6 膨胀螺栓 (2.5 N·m)</span></li>
+              <li class="p-3 rounded-xl bg-slate-950 border border-slate-800">🔒 <strong class="text-sky-300">M4</strong> <span data-i18n="s1Mount2">防盗螺丝固定机身 (1.2 N·m)</span></li>
+              <li class="p-3 rounded-xl bg-rose-950/40 border border-rose-500/40 text-rose-200" data-i18n="s1Mount3">⚠️ 断电后至少等待 5 分钟放电，禁止带载插拔交直流端子</li>
+            </ul>
+          </div>
+          <div class="flex justify-end mt-4">
+            <button onclick="goStage(2)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition" data-i18n="nextTo2">下一步：底部端子 →</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: 底部端子详图 ==================== -->
+    <section id="stage2" class="hidden space-y-5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-bold" data-i18n="s2Title">2. 底部接口与内部端子排详图（点击任意接口查看规格）</h2>
+          <button onclick="goStage(6)" class="px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium" data-i18n="backToOverview">返回系统总览</button>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+          <!-- 左侧 SVG 底部端子排 -->
+          <div class="lg:col-span-7 bg-slate-950 rounded-2xl border border-slate-800 p-4">
+            <svg viewBox="0 0 680 300" class="w-full h-auto">
+              <!-- 外壳 -->
+              <rect x="20" y="25" width="640" height="250" rx="20" fill="#1e293b" stroke="#475569" stroke-width="2.5"/>
+              <text x="340" y="52" text-anchor="middle" fill="#94a3b8" font-size="13" font-weight="700">BOTTOM VIEW · SE 3-6KHB-D1 / LV-ECO-II</text>
+
+              <!-- PV1 / PV2 -->
+              <g class="cursor-pointer" onclick="showPort('PV')">
+                <rect x="45" y="75" width="110" height="165" rx="12" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+                <circle cx="78" cy="120" r="18" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                <text x="78" y="124" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">PV1+</text>
+                <circle cx="122" cy="120" r="18" fill="#1e293b" stroke="#f59e0b" stroke-width="2"/>
+                <text x="122" y="124" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700">PV2+</text>
+                <circle cx="78" cy="180" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                <text x="78" y="184" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">PV1-</text>
+                <circle cx="122" cy="180" r="18" fill="#1e293b" stroke="#94a3b8" stroke-width="2"/>
+                <text x="122" y="184" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">PV2-</text>
+                <text x="100" y="228" text-anchor="middle" fill="#fbbf24" font-size="12" font-weight="700">PV (MC4)</text>
+              </g>
+
+              <!-- BAT+ / BAT- -->
+              <g class="cursor-pointer" onclick="showPort('BAT')">
+                <rect x="172" y="75" width="95" height="165" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+                <circle cx="219" cy="120" r="24" fill="#1e293b" stroke="#ef4444" stroke-width="2.5"/>
+                <text x="219" y="124" text-anchor="middle" fill="#fca5a5" font-size="11" font-weight="700">BAT+</text>
+                <circle cx="219" cy="182" r="24" fill="#1e293b" stroke="#94a3b8" stroke-width="2.5"/>
+                <text x="219" y="186" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="700">BAT-</text>
+                <text x="219" y="228" text-anchor="middle" fill="#34d399" font-size="12" font-weight="700">48V BAT</text>
+              </g>
+
+              <!-- COM -->
+              <g class="cursor-pointer" onclick="showPort('COM')">
+                <rect x="284" y="75" width="110" height="165" rx="12" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                <circle cx="339" cy="140" r="32" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+                <text x="339" y="136" text-anchor="middle" fill="#7dd3fc" font-size="11" font-weight="700">COM</text>
+                <text x="339" y="152" text-anchor="middle" fill="#94a3b8" font-size="9">BMS / CT / 485</text>
+                <text x="339" y="200" text-anchor="middle" fill="#cbd5e1" font-size="9">PARAL1/2 · SW1</text>
+                <text x="339" y="228" text-anchor="middle" fill="#38bdf8" font-size="12" font-weight="700">COM / BMS</text>
+              </g>
+
+              <!-- WIFI/LAN -->
+              <g class="cursor-pointer" onclick="showPort('WIFI')">
+                <rect x="410" y="75" width="70" height="75" rx="10" fill="#0f172a" stroke="#a78bfa" stroke-width="2"/>
+                <text x="445" y="110" text-anchor="middle" fill="#c4b5fd" font-size="10" font-weight="700">WIFI</text>
+                <text x="445" y="126" text-anchor="middle" fill="#94a3b8" font-size="9">LAN / 4G</text>
+              </g>
+
+              <!-- BACKUP -->
+              <g class="cursor-pointer" onclick="showPort('BACKUP')">
+                <rect x="410" y="165" width="70" height="75" rx="10" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+                <text x="445" y="200" text-anchor="middle" fill="#67e8f9" font-size="10" font-weight="700">BACKUP</text>
+                <text x="445" y="216" text-anchor="middle" fill="#94a3b8" font-size="9">L / N / PE</text>
+              </g>
+
+              <!-- GRID / GEN -->
+              <g class="cursor-pointer" onclick="showPort('GRID')">
+                <rect x="496" y="75" width="100" height="165" rx="12" fill="#0f172a" stroke="#f97316" stroke-width="2"/>
+                <circle cx="546" cy="128" r="24" fill="#1e293b" stroke="#f97316" stroke-width="2"/>
+                <text x="546" y="132" text-anchor="middle" fill="#fdba74" font-size="10" font-weight="700">GRID</text>
+                <circle cx="546" cy="186" r="20" fill="#1e293b" stroke="#fb923c" stroke-width="2"/>
+                <text x="546" y="190" text-anchor="middle" fill="#fed7aa" font-size="10" font-weight="700">GEN</text>
+                <text x="546" y="228" text-anchor="middle" fill="#fb923c" font-size="11" font-weight="700">GRID / GEN</text>
+              </g>
+
+              <!-- PE -->
+              <g class="cursor-pointer" onclick="showPort('PE')">
+                <rect x="608" y="110" width="38" height="90" rx="8" fill="#064e3b" stroke="#22c55e" stroke-width="2"/>
+                <text x="627" y="158" text-anchor="middle" fill="#86efac" font-size="11" font-weight="800">PE</text>
+              </g>
+            </svg>
+          </div>
+
+          <!-- 右侧端口规格卡片 -->
+          <div class="lg:col-span-5 bg-slate-950 rounded-2xl border border-slate-800 p-5 flex flex-col justify-between" id="portCard"></div>
+        </div>
+
+        <div class="flex justify-between mt-5">
+          <button onclick="goStage(1)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium" data-i18n="prevBtn">← 上一步</button>
+          <button onclick="goStage(3)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm" data-i18n="nextTo3">下一步：8步接线 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: 8 步接线向导 ==================== -->
+    <section id="stage3" class="hidden space-y-5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+          <h2 class="text-lg font-bold" data-i18n="s3Title">3. 8 步图解接线向导</h2>
+          <span id="wizCounter" class="px-3 py-1 rounded-full bg-sky-500/15 border border-sky-500/40 text-sky-300 text-xs font-bold">1 / 8</span>
+        </div>
+
+        <div id="wizTabs" class="flex gap-2 overflow-x-auto pb-3 mb-4"></div>
+        <div id="wizBody" class="bg-slate-950 rounded-2xl border border-slate-800 p-5"></div>
+
+        <div class="flex justify-between mt-5">
+          <button onclick="goStage(2)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium" data-i18n="prevBtn">← 上一步</button>
+          <button onclick="goStage(4)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm" data-i18n="nextTo4">下一步：检查核验 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 4: 检查核验 ==================== -->
+    <section id="stage4" class="hidden space-y-5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <h2 class="text-lg font-bold mb-4" data-i18n="s4Title">4.1 上电前 9 项安全核验 (Manual 5.2)</h2>
+        <div id="inspList" class="space-y-2"></div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <h3 class="text-base font-bold mb-3" data-i18n="s4MeterTitle">4.2 虚拟万用表电压自检</h3>
+        <div id="meterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 mb-4"></div>
+        <div id="safeGate" class="p-4 rounded-xl border text-sm font-bold text-center"></div>
+        <div class="flex justify-between mt-5">
+          <button onclick="goStage(3)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium" data-i18n="prevBtn">← 上一步</button>
+          <button onclick="goStage(5)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm" data-i18n="nextTo5">下一步：上电设置 →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 5: 上电设置 ==================== -->
+    <section id="stage5" class="hidden space-y-5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold" data-i18n="s5Title">5.1 严格顺序合闸 / 关机演示</h2>
+            <p id="powerHint" class="text-xs text-slate-400 mt-0.5"></p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btnModeUp" onclick="setPowerMode('up')" class="px-3.5 py-1.5 rounded-xl border border-emerald-500 bg-emerald-500/20 text-emerald-300 text-xs font-bold" data-i18n="powerUpMode">开机顺序 (1→5)</button>
+            <button id="btnModeDown" onclick="setPowerMode('down')" class="px-3.5 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 text-xs font-bold" data-i18n="powerDownMode">关机顺序 (1→5)</button>
+          </div>
+        </div>
+        <div id="breakerSeq" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 mb-4"></div>
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-slate-800">
+          <button onclick="openLcdModal()" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-sm transition" data-i18n="openLcdBtn">🖥️ 打开 LCD 快速设置模拟器 (密码: admin)</button>
+          <button onclick="goStage(6)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm transition" data-i18n="nextTo6">查看系统总览 →</button>
+        </div>
+      </div>
+
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <h3 class="text-base font-bold mb-3" data-i18n="s5LedTitle">5.2 LED 指示灯状态速查</h3>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/40"><span class="inline-block w-3 h-3 rounded-full bg-emerald-400 mr-2"></span><span data-i18n="led1">Green ON — 并网运行</span></div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-emerald-500/30"><span class="inline-block w-3 h-3 rounded-full bg-emerald-400 animate-pulse mr-2"></span><span data-i18n="led2">Green Blink — 待机</span></div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-sky-500/40"><span class="inline-block w-3 h-3 rounded-full bg-sky-400 mr-2"></span><span data-i18n="led3">Blue ON — 离网运行</span></div>
+          <div class="p-3 rounded-xl bg-slate-950 border border-rose-500/40"><span class="inline-block w-3 h-3 rounded-full bg-rose-500 mr-2"></span><span data-i18n="led4">Red ON — 故障告警</span></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 6: 系统总览（默认首屏动态图） ==================== -->
+    <section id="stage6" class="space-y-5">
+      <div class="bg-slate-900/90 border border-slate-800 rounded-2xl p-4 sm:p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-lg font-bold" data-i18n="s6Title">6. 系统总览与实时动态能量流</h2>
+            <p class="text-xs text-slate-400 mt-0.5" data-i18n="s6Sub">点击逆变器正面 LCD 屏进入快速设置 · 点击底部黄色热点查看端子详图 · 点击任意断路器模拟分/合闸</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="modeSelf" onclick="setSysMode('self')" class="px-3 py-1.5 rounded-xl border border-sky-400 bg-sky-500/20 text-sky-300 text-xs font-bold" data-i18n="modeSelf">自发自用</button>
+            <button id="modeFeed" onclick="setSysMode('feed')" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 text-xs font-bold" data-i18n="modeFeed">并网优先</button>
+            <button id="modeBack" onclick="setSysMode('backup')" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 text-xs font-bold" data-i18n="modeBack">备电优先</button>
+            <button id="modeOff" onclick="setSysMode('offgrid')" class="px-3 py-1.5 rounded-xl border border-slate-700 bg-slate-800 text-slate-300 text-xs font-bold" data-i18n="modeOff">离网模式</button>
+          </div>
+        </div>
+
+        <!-- 互动系统总览 SVG -->
+        <div class="bg-slate-950 rounded-2xl border border-slate-800 p-2 sm:p-4 overflow-hidden">
+          <svg id="sysSvg" viewBox="0 0 920 460" class="w-full h-auto">
+            <!-- 动态能量流连线 -->
+            <!-- PV -> Inverter -->
+            <path id="pathPvBase" d="M 160 120 L 395 120" stroke="#334155" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path id="pathPvFlow" d="M 160 120 L 395 120" stroke="#fbbf24" stroke-width="4" fill="none" class="flow-line"/>
+            <!-- Inverter -> Grid -->
+            <path id="pathGridBase" d="M 525 120 L 760 120" stroke="#334155" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <path id="pathGridFlow" d="M 525 120 L 760 120" stroke="#38bdf8" stroke-width="4" fill="none" class="flow-line"/>
+            <!-- Inverter <-> Battery -->
+            <path id="pathBatBase" d="M 460 285 L 460 365 L 260 365" stroke="#334155" stroke-width="6" fill="none" stroke-linejoin="round"/>
+            <path id="pathBatFlow" d="M 460 285 L 460 365 L 260 365" stroke="#10b981" stroke-width="4" fill="none" class="flow-line"/>
+            <!-- Inverter -> Backup Load -->
+            <path id="pathBackBase" d="M 525 230 L 660 230 L 660 365 L 750 365" stroke="#334155" stroke-width="6" fill="none" stroke-linejoin="round"/>
+            <path id="pathBackFlow" d="M 525 230 L 660 230 L 660 365 L 750 365" stroke="#22d3ee" stroke-width="4" fill="none" class="flow-line"/>
+            <!-- GEN -> Inverter -->
+            <path id="pathGenBase" d="M 160 250 L 395 250" stroke="#334155" stroke-width="6" fill="none"/>
+            <path id="pathGenFlow" d="M 160 250 L 395 250" stroke="#fb923c" stroke-width="4" fill="none" opacity="0.25"/>
+
+            <!-- 5 个可点击断路器 -->
+            <g class="cursor-pointer" onclick="toggleSysBreaker('pv')">
+              <rect id="brkPvBox" x="255" y="100" width="52" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+              <text x="281" y="118" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">PV</text>
+              <text id="brkPvTxt" x="281" y="132" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">ON</text>
+            </g>
+            <g class="cursor-pointer" onclick="toggleSysBreaker('ac')">
+              <rect id="brkAcBox" x="615" y="100" width="52" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+              <text x="641" y="118" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">AC</text>
+              <text id="brkAcTxt" x="641" y="132" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">ON</text>
+            </g>
+            <g class="cursor-pointer" onclick="toggleSysBreaker('gen')">
+              <rect id="brkGenBox" x="255" y="230" width="52" height="40" rx="8" fill="#1e293b" stroke="#64748b" stroke-width="2"/>
+              <text x="281" y="248" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">GEN</text>
+              <text id="brkGenTxt" x="281" y="262" text-anchor="middle" fill="#94a3b8" font-size="9" font-weight="700">OFF</text>
+            </g>
+            <g class="cursor-pointer" onclick="toggleSysBreaker('bat')">
+              <rect id="brkBatBox" x="335" y="345" width="56" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+              <text x="363" y="363" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">BAT</text>
+              <text id="brkBatTxt" x="363" y="377" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">ON</text>
+            </g>
+            <g class="cursor-pointer" onclick="toggleSysBreaker('backup')">
+              <rect id="brkBackBox" x="632" y="295" width="56" height="40" rx="8" fill="#064e3b" stroke="#10b981" stroke-width="2"/>
+              <text x="660" y="313" text-anchor="middle" fill="#e2e8f0" font-size="10" font-weight="700">EPS</text>
+              <text id="brkBackTxt" x="660" y="327" text-anchor="middle" fill="#6ee7b7" font-size="9" font-weight="700">ON</text>
+            </g>
+
+            <!-- 逆变器主机 (点击正面 LCD 打开模拟器 / 点击底部热区查看端子详图) -->
+            <g>
+              <rect x="395" y="70" width="130" height="215" rx="18" fill="#1e293b" stroke="#64748b" stroke-width="2.5"/>
+              <text x="460" y="98" text-anchor="middle" fill="#e2e8f0" font-size="11" font-weight="800">SE 3-6KHB</text>
+              <g class="cursor-pointer" onclick="openLcdModal()">
+                <rect x="415" y="112" width="90" height="62" rx="8" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+                <text x="460" y="138" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="700">LCD</text>
+                <text id="invModeText" x="460" y="158" text-anchor="middle" fill="#34d399" font-size="10" font-weight="700">Self-Use</text>
+              </g>
+              <!-- 底部端子热区 -->
+              <g class="cursor-pointer" onclick="goStage(2)">
+                <rect x="405" y="232" width="110" height="42" rx="8" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 4" class="pulse-ring"/>
+                <text x="460" y="257" text-anchor="middle" fill="#fbbf24" font-size="10" font-weight="700" data-i18n="tapBottomPort">底部端子详图</text>
+              </g>
+            </g>
+
+            <!-- PV 模块 -->
+            <rect x="40" y="80" width="120" height="80" rx="14" fill="#0f172a" stroke="#f59e0b" stroke-width="2"/>
+            <text x="100" y="112" text-anchor="middle" fill="#fbbf24" font-size="13" font-weight="800">☀ PV Array</text>
+            <text id="lblPvKw" x="100" y="138" text-anchor="middle" fill="#fde68a" font-size="12" font-weight="700">4.60 kW</text>
+
+            <!-- GEN 模块 -->
+            <rect x="40" y="210" width="120" height="80" rx="14" fill="#0f172a" stroke="#fb923c" stroke-width="2"/>
+            <text x="100" y="242" text-anchor="middle" fill="#fb923c" font-size="13" font-weight="800">⚙ GEN</text>
+            <text id="lblGenKw" x="100" y="268" text-anchor="middle" fill="#fed7aa" font-size="12" font-weight="700">0.00 kW</text>
+
+            <!-- Battery 模块 -->
+            <rect x="140" y="325" width="120" height="80" rx="14" fill="#0f172a" stroke="#10b981" stroke-width="2"/>
+            <text x="200" y="357" text-anchor="middle" fill="#34d399" font-size="13" font-weight="800">🔋 48V BAT</text>
+            <text id="lblBatKw" x="200" y="383" text-anchor="middle" fill="#a7f3d0" font-size="11" font-weight="700">2.04 kW · 78%</text>
+
+            <!-- Grid 模块 -->
+            <rect x="760" y="80" width="120" height="80" rx="14" fill="#0f172a" stroke="#38bdf8" stroke-width="2"/>
+            <text x="820" y="112" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">⏣ Grid</text>
+            <text id="lblGridKw" x="820" y="138" text-anchor="middle" fill="#bae6fd" font-size="12" font-weight="700">1.00 kW ↓</text>
+
+            <!-- Load / Backup 模块 -->
+            <rect x="750" y="325" width="130" height="80" rx="14" fill="#0f172a" stroke="#22d3ee" stroke-width="2"/>
+            <text x="815" y="357" text-anchor="middle" fill="#22d3ee" font-size="13" font-weight="800">⌂ Backup Load</text>
+            <text id="lblLoadKw" x="815" y="383" text-anchor="middle" fill="#cffafe" font-size="12" font-weight="700">1.56 kW</text>
+          </svg>
+        </div>
+
+        <div class="flex justify-between mt-5">
+          <button onclick="goStage(5)" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-sm font-medium" data-i18n="prevBtn">← 上一步</button>
+          <button onclick="goStage(2)" class="px-5 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-sm" data-i18n="nextTo2">下一步：底部端子 →</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- LCD 触摸屏模拟器弹窗 -->
+  <div id="lcdModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl w-full max-w-2xl overflow-hidden shadow-2xl">
+      <div class="flex items-center justify-between px-4 py-3 bg-slate-950 border-b border-slate-800">
+        <span class="font-bold text-sm text-sky-300" data-i18n="lcdModalTitle">LCD 快速设置模拟器 (Password: admin)</span>
+        <button onclick="closeLcdModal()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">✕</button>
+      </div>
+      <div id="lcdStepPills" class="flex gap-1.5 overflow-x-auto px-4 py-2.5 bg-slate-900 border-b border-slate-800"></div>
+      <div class="bg-slate-200 text-slate-800">
+        <!-- 浅灰扁平顶栏 (无 P2、无日志红框) -->
+        <div class="flex items-center justify-between px-4 py-2 bg-slate-300/80 border-b border-slate-400/30 text-xs font-semibold text-slate-700">
+          <span>29/09/24 13:36</span>
+          <div class="flex items-center gap-3">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12.55a11 11 0 0 1 14.08 0"/><path d="M1.42 9a16 16 0 0 1 21.16 0"/><path d="M8.53 16.11a6 6 0 0 1 6.95 0"/><line x1="12" y1="20" x2="12.01" y2="20"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/></svg>
+            <button onclick="setLcdStep(1)" class="hover:text-sky-700 transition" title="Quick Settings">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </div>
+        <div id="lcdScreenBody" class="bg-white p-5 min-h-[250px] flex items-center justify-center"></div>
+      </div>
+      <div class="p-4 bg-slate-950 border-t border-slate-800 space-y-3">
+        <div id="lcdGuideBox" class="p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs sm:text-sm text-sky-200 leading-relaxed"></div>
+        <div class="flex items-center justify-between">
+          <button onclick="if(currentLcdStep>0)setLcdStep(currentLcdStep-1)" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold" data-i18n="prevBtn">← 上一步</button>
+          <button onclick="if(currentLcdStep<7)setLcdStep(currentLcdStep+1)" class="px-4 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 text-xs font-bold" data-i18n="nextSimpleBtn">下一步 →</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // ==================== 多语言引擎 (i18n) ====================
+    let currentLang = 'zh';
+    const i18n = {
+      zh: {
+        appTitle: 'SE 3-6KHB-D1 / LV-ECO-II 安装引导',
+        progressLabel: '总进度',
+        resetBtn: '重置',
+        nav1: '1. 安装准备', nav2: '2. 底部端子', nav3: '3. 8步接线',
+        nav4: '4. 检查核验', nav5: '5. 上电设置', nav6: '6. 系统总览',
+        s1Title: '1.1 开箱配件核对清单 (Packing List A–J)',
+        s1Sub: '安装前请逐项核对配件是否齐全',
+        s1ClearTitle: '1.2 散热间隙要求 (mm)',
+        s1MountTitle: '1.3 壁挂打孔与安全提示',
+        s1Mount1: '3×M6 膨胀螺栓 (2.5 N·m)',
+        s1Mount2: '防盗螺丝固定机身 (1.2 N·m)',
+        s1Mount3: '⚠️ 断电后至少等待 5 分钟放电，禁止带载插拔交直流端子',
+        s2Title: '2. 底部接口与内部端子排详图（点击任意接口查看规格）',
+        backToOverview: '返回系统总览',
+        s3Title: '3. 8 步图解接线向导',
+        s4Title: '4.1 上电前 9 项安全核验 (Manual 5.2)',
+        s4MeterTitle: '4.2 虚拟万用表电压自检',
+        s5Title: '5.1 严格顺序合闸 / 关机演示',
+        powerUpMode: '开机顺序 (1→5)', powerDownMode: '关机顺序 (1→5)',
+        openLcdBtn: '🖥️ 打开 LCD 快速设置模拟器 (密码: admin)',
+        s5LedTitle: '5.2 LED 指示灯状态速查',
+        led1: '绿灯常亮 — 并网运行', led2: '绿灯闪烁 — 待机', led3: '蓝灯常亮 — 离网运行', led4: '红灯常亮 — 故障告警',
+        s6Title: '6. 系统总览与实时动态能量流',
+        s6Sub: '点击逆变器正面 LCD 屏进入快速设置 · 点击底部黄色热点查看端子详图 · 点击任意断路器模拟分/合闸',
+        modeSelf: '自发自用', modeFeed: '并网优先', modeBack: '备电优先', modeOff: '离网模式',
+        tapBottomPort: '底部端子详图',
+        prevBtn: '← 上一步', nextSimpleBtn: '下一步 →',
+        nextTo2: '下一步：底部端子 →', nextTo3: '下一步：8步接线 →',
+        nextTo4: '下一步：检查核验 →', nextTo5: '下一步：上电设置 →',
+        nextTo6: '查看系统总览 →',
+        ok: '合格 ✓', tapConfirm: '点击确认',
+        gateOk: '✓ 全部核验通过，可以安全上电！',
+        gateLock: '⚠ 请先完成上方 9 项检查与 4 项万用表自检',
+        lcdModalTitle: 'LCD 快速设置模拟器 (Password: admin)',
+        pwdPlaceholder: '请输入 admin', pwdClear: '清空', pwdDone: 'done (验证并进入)',
+        powerBtnStart: '⏻ 点击开机启动逆变器'
+      },
+      en: {
+        appTitle: 'SE 3-6KHB-D1 / LV-ECO-II Install Guide',
+        progressLabel: 'Progress',
+        resetBtn: 'Reset',
+        nav1: '1. Prep & Mount', nav2: '2. Terminals', nav3: '3. 8-Step Wiring',
+        nav4: '4. Inspection', nav5: '5. Power & Setup', nav6: '6. Overview',
+        s1Title: '1.1 Packing List Check (A–J)',
+        s1Sub: 'Check all accessories before installation',
+        s1ClearTitle: '1.2 Clearance Requirements (mm)',
+        s1MountTitle: '1.3 Wall Mounting & Safety',
+        s1Mount1: '3×M6 Expansion bolts (2.5 N·m)',
+        s1Mount2: 'Security screw to lock unit (1.2 N·m)',
+        s1Mount3: '⚠️ Wait at least 5 mins after power-off; do not unplug under load',
+        s2Title: '2. Bottom Ports & Internal Terminals (Tap any port)',
+        backToOverview: 'Back to Overview',
+        s3Title: '3. 8-Step Guided Wiring Wizard',
+        s4Title: '4.1 Pre-Power-On 9-Point Inspection (Manual 5.2)',
+        s4MeterTitle: '4.2 Virtual Multimeter Self-Check',
+        s5Title: '5.1 Power-On / Shutdown Sequence',
+        powerUpMode: 'Power-On (1→5)', powerDownMode: 'Shutdown (1→5)',
+        openLcdBtn: '🖥️ Open LCD Quick Setup Simulator (Password: admin)',
+        s5LedTitle: '5.2 LED Indicator Status',
+        led1: 'Green ON — On-Grid', led2: 'Green Blink — Standby', led3: 'Blue ON — Off-Grid', led4: 'Red ON — Fault',
+        s6Title: '6. System Overview & Live Energy Flow',
+        s6Sub: 'Tap inverter LCD for Quick Setup · Tap yellow bottom zone for Terminals · Tap breakers to toggle',
+        modeSelf: 'Self-Use', modeFeed: 'Feed-in First', modeBack: 'Backup First', modeOff: 'Off-Grid',
+        tapBottomPort: 'Bottom Terminals',
+        prevBtn: '← Prev', nextSimpleBtn: 'Next →',
+        nextTo2: 'Next: Terminals →', nextTo3: 'Next: Wiring →',
+        nextTo4: 'Next: Inspection →', nextTo5: 'Next: Power On →',
+        nextTo6: 'View Overview →',
+        ok: 'PASS ✓', tapConfirm: 'Tap to Confirm',
+        gateOk: '✓ All checks passed! Safe to power on.',
+        gateLock: '⚠ Complete all 9 checks and 4 multimeter tests first',
+        lcdModalTitle: 'LCD Quick Setup Simulator (Password: admin)',
+        pwdPlaceholder: 'Enter admin', pwdClear: 'Clear', pwdDone: 'done (Verify)',
+        powerBtnStart: '⏻ Tap to Power On Inverter'
+      },
+      ar: {
+        appTitle: 'دليل تركيب SE 3-6KHB-D1 / LV-ECO-II',
+        progressLabel: 'التقدم',
+        resetBtn: 'إعادة ضبط',
+        nav1: '1. التحضير', nav2: '2. الأطراف السفلية', nav3: '3. التوصيل 8 خطوات',
+        nav4: '4. الفحص', nav5: '5. التشغيل والإعداد', nav6: '6. نظرة عامة',
+        s1Title: '1.1 قائمة فحص الملحقات (A–J)',
+        s1Sub: 'تحقق من جميع الملحقات قبل التركيب',
+        s1ClearTitle: '1.2 متطلبات الخلوص والتهوية (مم)',
+        s1MountTitle: '1.3 التثبيت على الحائط والسلامة',
+        s1Mount1: '3×M6 مسامير تمدد (2.5 نيوتن·متر)',
+        s1Mount2: 'مسمار أمان لتثبيت الجهاز (1.2 نيوتن·متر)',
+        s1Mount3: '⚠️ انتظر 5 دقائق على الأقل بعد إيقاف التشغيل قبل اللمس',
+        s2Title: '2. المنافذ السفلية (انقر لعرض المواصفات)',
+        backToOverview: 'العودة إلى النظرة العامة',
+        s3Title: '3. معالج التوصيل ذو 8 خطوات',
+        s4Title: '4.1 فحص السلامة من 9 نقاط قبل التشغيل',
+        s4MeterTitle: '4.2 الفحص الذاتي بالملتيميتر الافتراضي',
+        s5Title: '5.1 تسلسل التشغيل / الإيقاف',
+        powerUpMode: 'التشغيل (1→5)', powerDownMode: 'الإيقاف (1→5)',
+        openLcdBtn: '🖥️ فتح محاكي LCD (كلمة المرور: admin)',
+        s5LedTitle: '5.2 حالة مؤشرات LED',
+        led1: 'أخضر ثابت — متصل بالشبكة', led2: 'أخضر وميض — استعداد', led3: 'أزرق ثابت — خارج الشبكة', led4: 'أحمر ثابت — خطأ',
+        s6Title: '6. نظرة عامة وتدفق الطاقة المباشر',
+        s6Sub: 'انقر على شاشة LCD للإعداد السريع · انقر على المنطقة السفلية للأطراف',
+        modeSelf: 'الاستهلاك الذاتي', modeFeed: 'أولوية الشبكة', modeBack: 'الاحتياطي', modeOff: 'خارج الشبكة',
+        tapBottomPort: 'الأطراف السفلية',
+        prevBtn: '← السابق', nextSimpleBtn: 'التالي →',
+        nextTo2: 'التالي: الأطراف →', nextTo3: 'التالي: التوصيل →',
+        nextTo4: 'التالي: الفحص →', nextTo5: 'التالي: التشغيل →',
+        nextTo6: 'عرض النظرة العامة →',
+        ok: 'مقبول ✓', tapConfirm: 'انقر للتأكيد',
+        gateOk: '✓ اجتازت جميع الفحوصات! آمن للتشغيل.',
+        gateLock: '⚠ أكمل جميع الفحوصات أولاً',
+        lcdModalTitle: 'محاكي الإعداد السريع LCD (admin)',
+        pwdPlaceholder: 'أدخل admin', pwdClear: 'مسح', pwdDone: 'done (تحقق)',
+        powerBtnStart: '⏻ انقر لتشغيل العاكس'
+      },
+      vi: {
+        appTitle: 'Hướng dẫn lắp đặt SE 3-6KHB-D1 / LV-ECO-II',
+        progressLabel: 'Tiến độ',
+        resetBtn: 'Đặt lại',
+        nav1: '1. Chuẩn bị', nav2: '2. Cổng kết nối', nav3: '3. Đấu dây 8 bước',
+        nav4: '4. Kiểm tra', nav5: '5. Bật nguồn', nav6: '6. Tổng quan',
+        s1Title: '1.1 Kiểm tra phụ kiện (A–J)',
+        s1Sub: 'Kiểm tra đầy đủ phụ kiện trước khi lắp đặt',
+        s1ClearTitle: '1.2 Khoảng cách tản nhiệt (mm)',
+        s1MountTitle: '1.3 Lắp đặt tường & An toàn',
+        s1Mount1: '3×M6 Bu lông nở (2.5 N·m)',
+        s1Mount2: 'Ốc khóa an toàn thân máy (1.2 N·m)',
+        s1Mount3: '⚠️ Đợi ít nhất 5 phút sau khi tắt nguồn trước khi thao tác',
+        s2Title: '2. Chi tiết cổng kết nối phía dưới',
+        backToOverview: 'Quay lại Tổng quan',
+        s3Title: '3. Hướng dẫn đấu dây 8 bước',
+        s4Title: '4.1 Kiểm tra an toàn 9 điểm trước khi bật',
+        s4MeterTitle: '4.2 Tự kiểm tra bằng đồng hồ vạn năng',
+        s5Title: '5.1 Trình tự bật / tắt nguồn',
+        powerUpMode: 'Bật nguồn (1→5)', powerDownMode: 'Tắt nguồn (1→5)',
+        openLcdBtn: '🖥️ Mở trình mô phỏng LCD (Mật khẩu: admin)',
+        s5LedTitle: '5.2 Trạng thái đèn LED',
+        led1: 'Xanh lá sáng — Hòa lưới', led2: 'Xanh lá nháy — Chờ', led3: 'Xanh dương — Độc lập', led4: 'Đỏ sáng — Lỗi',
+        s6Title: '6. Tổng quan hệ thống & Dòng năng lượng',
+        s6Sub: 'Chạm màn hình LCD để cài đặt nhanh · Chạm đáy biến tần để xem cổng',
+        modeSelf: 'Tự tiêu thụ', modeFeed: 'Ưu tiên hòa lưới', modeBack: 'Ưu tiên dự phòng', modeOff: 'Độc lập',
+        tapBottomPort: 'Cổng phía dưới',
+        prevBtn: '← Trước', nextSimpleBtn: 'Tiếp →',
+        nextTo2: 'Tiếp: Cổng kết nối →', nextTo3: 'Tiếp: Đấu dây →',
+        nextTo4: 'Tiếp: Kiểm tra →', nextTo5: 'Tiếp: Bật nguồn →',
+        nextTo6: 'Xem Tổng quan →',
+        ok: 'ĐẠT ✓', tapConfirm: 'Nhấn xác nhận',
+        gateOk: '✓ Đã kiểm tra xong! An toàn để bật nguồn.',
+        gateLock: '⚠ Hoàn thành tất cả các mục kiểm tra trước',
+        lcdModalTitle: 'Mô phỏng LCD Quick Setup (admin)',
+        pwdPlaceholder: 'Nhập admin', pwdClear: 'Xóa', pwdDone: 'done (Xác nhận)',
+        powerBtnStart: '⏻ Nhấn để khởi động biến tần'
+      }
+    };
+
+    function t(key) {
+      const dict = i18n[currentLang] || i18n.en;
+      return dict[key] || i18n.en[key] || key;
+    }
+
+    function switchLanguage(lang) {
+      currentLang = lang;
+      document.documentElement.dir = lang === 'ar' ? 'rtl' : 'ltr';
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const k = el.getAttribute('data-i18n');
+        if (k) el.textContent = t(k);
+      });
+      renderPacking();
+      showPort(activePort);
+      renderWizard();
+      renderInspection();
+      renderBreakers();
+      setLcdStep(currentLcdStep);
+    }
+
+    function goStage(n) {
+      for (let i = 1; i <= 6; i++) {
+        const sec = document.getElementById('stage' + i);
+        const nav = document.getElementById('nav' + i);
+        if (sec) sec.classList.toggle('hidden', i !== n);
+        if (nav) nav.classList.toggle('tab-active', i === n);
+      }
+    }
+
+    // ==================== LCD 模拟器 (密码 admin · 全多语言) ====================
+    let currentLcdStep = 0;
+    let lcdPwd = '';
+    const lcdI18n = {
+      zh: {
+        labels: ['主界面', '1. 密码', '2. 时间', '3. 电网', '4. 功率限制', '5. 电池', '6. WLAN', '7. 开机'],
+        pwdTitle: '快速设置密码验证',
+        pwdErr: '密码错误（请输入默认密码: admin）',
+        date: '日期', time: '时间', brightness: '屏幕亮度',
+        stdCode: '电网标准', gridStopSoc: '市电充电截止 SOC',
+        workMode: '工作模式 (Work Mode)', powerCtrl: '功率控制',
+        wmSelf: '自发自用模式', wmFeed: '并网优先模式', wmBack: '备电优先模式',
+        capMode: '容量管理模式', disStopSoc: '放电截止 SOC',
+        wifiSsid: 'Wi-Fi 名称', status: '连接状态', connected: '已连接',
+        noAlarm: '当前无告警 · LED 绿灯闪烁待机',
+        guides: [
+          '主界面概览（参考手册 8.1）：\n• 顶栏显示系统时间、Wi-Fi 状态、日志图标与设置齿轮 ⚙。\n• 点击屏幕上的 PV / Battery / Inverter / Grid / Load 图标可查看当日/月/年发电与用电曲线。\n• 参考建议：首次安装完成上电后，请点击右上角齿轮 ⚙ 进入 Quick Settings（默认密码 admin）。',
+          '步骤 1（密码验证 · 参考手册 8.2）：\n• 输入默认管理员密码 admin 后点击 done 验证进入向导。\n• 参考建议：初次调试完成后，可在「Settings > Advanced > Maintenance > Change Password」中修改密码，防止非专业人员误改电网与电池参数。',
+          '步骤 2（时间与显示 · 参考手册 8.2）：\n• 设置当前日期（DD MMM YYYY）、系统时间（HH:MM）、屏幕亮度与息屏超时。\n• 参考建议：务必校准本地准确时间，否则「Time-Based Control（定时充放电）」与收益报表统计会出现偏差。亮度建议 50%，息屏超时建议 1 min 以延长屏幕寿命。',
+          '步骤 3（电网参数 · 参考手册 8.2 / 8.4.2）：\n• Standard Code（电网标准）：默认 IN (IEC61727)，必须按安装所在国家/地区并网规范选择（如 VDE-AR-N 4105、EN 50549、AS4777.2），否则逆变器可能因电压/频率保护频繁脱网。\n• 市电充电（Charge from Grid）：默认截止 SOC 为 95%，建议配合峰谷电价或备电需求设置 Max. Grid Charge Power（如 2000 W）。\n• 注意：若接入 AC Coupling（交流耦合），需同步开启该开关并选择 RS485 电表（CHINT/DDSU666）。',
+          '步骤 4（功率限制与工作模式 · 参考手册 5.1 / 8.2 / 8.4.1.1）：\n• Self-consumption mode（自发自用）：优先级 负载 > 电池 > 电网。光伏优先供本地负载，多余电量给电池充电，再多余馈入电网（默认推荐模式）。\n• Feed-in priority mode（并网优先）：优先级 负载 > 电网 > 电池。光伏优先供负载，多余电量优先卖电/馈网，剩余再充电池。\n• Back-up mode（备电优先）：优先级 电池 > 负载 > 电网。优先快速充满电池（可选是否允许市电充电），保障停电备电。\n• Power Control（功率控制）：若安装防逆流 CT，选 CT sensor 并确认安装位置（Grid side/Load side）与电流箭头方向（电网→逆变器）。',
+          '步骤 5（电池参数 · 参考手册 8.2 / 8.4.3 / 5.1.5）：\n• Brand（电池品牌）：锂电池务必选择匹配的品牌协议，确保 BMS（CAN/RS485）通信正常；铅酸电池需粘贴 NTC 温度传感器。\n• Capacity Management Mode（容量管理模式）：锂电池建议选 SOC（%）；铅酸电池通常选 Voltage（V）。\n• Discharge Stop SOC（放电截止 SOC）：参考建议设为 20%–30%（默认 30%），既防止过放损伤电芯，又为离网/停电预留应急电量。\n• 离网备电建议：若常用 BACKUP 离网输出，建议电池容量 >100Ah，且感性/容性负载功率控制在 BACKUP 额定功率的 50% 以内。',
+          '步骤 6（Wi-Fi 联网 · 参考手册 8.2 / 9）：\n• 输入家庭路由器 Wi-Fi SSID 与密码并点击 Connect to Wi-Fi。\n• 参考建议：仅支持 2.4GHz Wi-Fi 频段（不支持 5GHz）；联网后可在手机 App 远程查看实时能量流、历史曲线、故障告警并接收固件更新。',
+          '步骤 7（检查并开机 · 参考手册 5.2.1 / 7）：\n• 开机前确认主界面无活跃故障告警，且机身 LED 指示灯为「绿灯闪烁（待机就绪）」。\n• 参考建议：首次启动通过 LCD 屏幕点击开机图标启动；非首次启动可长按机身侧面 ON/OFF 按钮 5 秒（听到“嘀”声）开关机。\n• 若需再次关机拆线，请务必先关机、断断路器，并至少等待 10 分钟放电。'
+        ]
+      },
+      en: {
+        labels: ['Home', '1. Password', '2. Time', '3. Grid', '4. Power Limit', '5. Battery', '6. WLAN', '7. Power On'],
+        pwdTitle: 'Quick Settings Password',
+        pwdErr: 'Invalid password (default: admin)',
+        date: 'Date', time: 'Time', brightness: 'Brightness',
+        stdCode: 'Standard Code', gridStopSoc: 'Grid Charge Stop SOC',
+        workMode: 'Work Mode', powerCtrl: 'Power Control',
+        wmSelf: 'Self-consumption mode', wmFeed: 'Feed-in priority mode', wmBack: 'Back-up mode',
+        capMode: 'Capacity Mode', disStopSoc: 'Discharge Stop SOC',
+        wifiSsid: 'Wi-Fi SSID', status: 'Status', connected: 'Connected',
+        noAlarm: 'No Active Alarms · LED Blinking',
+        guides: [
+          'Home Overview (Manual 8.1):\n• Top bar shows system time, Wi-Fi status, history log, and settings gear ⚙.\n• Tap PV / Battery / Inverter / Grid / Load icons to view daily/monthly/yearly energy graphs.\n• Tip: For first-time commissioning, tap the top-right gear ⚙ to enter Quick Settings (Password: admin).',
+          'Step 1 (Password · Manual 8.2):\n• Enter the default password admin and click done to enter Quick Settings.\n• Tip: After commissioning, consider changing the password under Settings > Advanced > Maintenance > Change Password to avoid accidental changes.',
+          'Step 2 (Time & Display · Manual 8.2):\n• Set date (DD MMM YYYY), system time (HH:MM), brightness, and screen timeout.\n• Tip: Accurate local time is required for Time-Based Control and energy statistics. Recommended: 50% brightness / 1 min timeout.',
+          'Step 3 (Grid · Manual 8.2 / 8.4.2):\n• Standard Code: Default is IN (IEC61727). Always select the code matching your local grid regulations (e.g., VDE-AR-N 4105, EN 50549, AS4777.2) to avoid nuisance tripping.\n• Charge from Grid: Default Stop SOC is 95%. Set Max. Grid Charge Power (e.g., 2000 W) based on tariff or backup needs.\n• Note: For AC Coupling, enable the toggle and select the RS485 meter (CHINT/DDSU666).',
+          'Step 4 (Power Limit & Work Mode · Manual 5.1 / 8.2 / 8.4.1.1):\n• Self-consumption mode: Priority Load > Battery > Grid. PV powers loads first, excess charges battery, then exports to grid (default recommended).\n• Feed-in priority mode: Priority Load > Grid > Battery. PV powers loads first, excess exports to grid, then charges battery.\n• Back-up mode: Priority Battery > Load > Grid. Charges battery first (optional AC charging) to maximize backup reserve.\n• Power Control: Select CT sensor if export limit is required, and verify CT arrow direction (Grid → Inverter).',
+          'Step 5 (Battery · Manual 8.2 / 8.4.3 / 5.1.5):\n• Brand: Select the matching protocol for lithium batteries to ensure BMS (CAN/RS485) communication; attach NTC sensor for lead-acid batteries.\n• Capacity Management Mode: Use SOC (%) for lithium batteries; Voltage (V) for lead-acid.\n• Discharge Stop SOC: Recommended 20%–30% (default 30%) to protect battery life and keep reserve power.\n• Off-grid Tip: Battery capacity >100Ah is recommended for BACKUP mode; keep inductive/capacitive loads within 50% of rated BACKUP power.',
+          'Step 6 (WLAN · Manual 8.2 / 9):\n• Enter your router Wi-Fi SSID and password, then tap Connect to Wi-Fi.\n• Tip: 2.4GHz Wi-Fi only (5GHz is not supported). Connecting enables remote App monitoring, fault alerts, and firmware updates.',
+          'Step 7 (Power On · Manual 5.2.1 / 7):\n• Confirm no active alarms and green LED blinking (Standby) before starting.\n• Tip: Tap the power-on icon for first startup; hold the side ON/OFF button for 5s ("Beep") for subsequent startups.\n• Before disconnecting cables after shutdown, wait at least 10 minutes for residual voltage to discharge.'
+        ]
+      },
+      ar: {
+        labels: ['الرئيسية', '1. كلمة المرور', '2. الوقت', '3. الشبكة', '4. حد الطاقة', '5. البطارية', '6. WLAN', '7. التشغيل'],
+        pwdTitle: 'كلمة مرور الإعداد السريع',
+        pwdErr: 'كلمة مرور غير صحيحة (admin)',
+        date: 'التاريخ', time: 'الوقت', brightness: 'السطوع',
+        stdCode: 'معيار الشبكة', gridStopSoc: 'إيقاف الشحن من الشبكة SOC',
+        workMode: 'وضع العمل', powerCtrl: 'التحكم في الطاقة',
+        wmSelf: 'وضع الاستهلاك الذاتي', wmFeed: 'وضع أولوية الشبكة', wmBack: 'وضع الاحتياطي',
+        capMode: 'وضع السعة', disStopSoc: 'إيقاف التفريغ SOC',
+        wifiSsid: 'شبكة Wi-Fi', status: 'الحالة', connected: 'متصل',
+        noAlarm: 'لا توجد إنذارات · مؤشر LED يومض',
+        guides: [
+          'نظرة عامة (الدليل 8.1):\n• يعرض الشريط العلوي الوقت، حالة Wi-Fi، السجل، وأيقونة الإعدادات ⚙.\n• تلميح: لبدء التشغيل الأول، انقر على أيقونة الترس ⚙ أعلى اليمين (كلمة المرور: admin).',
+          'الخطوة 1 (كلمة المرور · الدليل 8.2):\n• أدخل admin ثم انقر على done للتحقق والدخول.\n• نصيحة: بعد الانتهاء، يُنصح بتغيير كلمة المرور من قائمة الصيانة لمنع التعديل العرضي.',
+          'الخطوة 2 (الوقت والعرض · الدليل 8.2):\n• اضبط التاريخ والوقت والسطوع ومهلة الشاشة.\n• نصيحة: الوقت الدقيق ضروري لوظيفة التحكم الزمني (Time-Based Control). يُنصح بسطوع 50% ومهلة 1 دقيقة.',
+          'الخطوة 3 (الشبكة · الدليل 8.2 / 8.4.2):\n• المعيار الافتراضي هو IN (IEC61727). يجب اختيار المعيار المطابق للوائح الشبكة المحلية لتجنب الفصل المتكرر.\n• إيقاف الشحن من الشبكة الافتراضي 95%.',
+          'الخطوة 4 (حد الطاقة ووضع العمل · الدليل 5.1 / 8.2 / 8.4.1.1):\n• الاستهلاك الذاتي: الأولوية الحمل > البطارية > الشبكة (الوضع الافتراضي).\n• أولوية التغذية للشبكة: الأولوية الحمل > الشبكة > البطارية.\n• وضع الاحتياطي: الأولوية البطارية > الحمل > الشبكة (لشحن البطارية بسرعة).\n• التحكم في الطاقة: اختر مستشعر CT وتحقق من اتجاه السهم (الشبكة ← العاكس).',
+          'الخطوة 5 (البطارية · الدليل 8.2 / 8.4.3 / 5.1.5):\n• اختر علامة البطارية المطابقة لضمان اتصال BMS.\n• وضع السعة: استخدم SOC (%) لبطاريات الليثيوم، وVoltage (V) لبطاريات الرصاص.\n• يُنصح بضبط إيقاف التفريغ عند 20%–30% (الافتراضي 30%) وسعة >100Ah لوضع الاحتياطي.',
+          'الخطوة 6 (Wi-Fi · الدليل 8.2 / 9):\n• اتصل بشبكة Wi-Fi بتردد 2.4GHz فقط للمراقبة عبر التطبيق وتحديثات النظام.',
+          'الخطوة 7 (التشغيل · الدليل 5.2.1 / 7):\n• تأكد من عدم وجود إنذارات ووميض LED الأخضر ثم انقر لتشغيل العاكس.\n• عند الإيقاف وفصل الأسلاك، انتظر 10 دقائق على الأقل.'
+        ]
+      },
+      vi: {
+        labels: ['Trang chủ', '1. Mật khẩu', '2. Thời gian', '3. Lưới điện', '4. Giới hạn', '5. Pin', '6. WLAN', '7. Khởi động'],
+        pwdTitle: 'Mật khẩu Cài đặt nhanh',
+        pwdErr: 'Mật khẩu sai (mặc định: admin)',
+        date: 'Ngày', time: 'Giờ', brightness: 'Độ sáng',
+        stdCode: 'Tiêu chuẩn lưới', gridStopSoc: 'SOC dừng sạc từ lưới',
+        workMode: 'Chế độ làm việc', powerCtrl: 'Điều khiển công suất',
+        wmSelf: 'Chế độ tự tiêu thụ', wmFeed: 'Ưu tiên hòa lưới', wmBack: 'Ưu tiên dự phòng',
+        capMode: 'Chế độ dung lượng', disStopSoc: 'SOC dừng xả',
+        wifiSsid: 'Tên Wi-Fi', status: 'Trạng thái', connected: 'Đã kết nối',
+        noAlarm: 'Không có cảnh báo · LED xanh nhấp nháy',
+        guides: [
+          'Tổng quan màn hình chính (Sách 8.1):\n• Thanh trên hiển thị giờ, Wi-Fi, nhật ký và bánh răng cài đặt ⚙.\n• Mẹo: Nhấn biểu tượng bánh răng ⚙ để vào Quick Settings (Mật khẩu: admin).',
+          'Bước 1 (Mật khẩu · Sách 8.2):\n• Nhập admin rồi nhấn done để xác minh.\n• Gợi ý: Sau khi cài đặt xong, nên đổi mật khẩu trong Maintenance để tránh người khác chỉnh nhầm.',
+          'Bước 2 (Thời gian & Màn hình · Sách 8.2):\n• Cài đặt ngày, giờ, độ sáng và thời gian chờ màn hình.\n• Gợi ý: Giờ chính xác rất quan trọng cho tính năng hẹn giờ sạc/xả (Time-Based Control). Nên để độ sáng 50% / chờ 1 phút.',
+          'Bước 3 (Lưới điện · Sách 8.2 / 8.4.2):\n• Tiêu chuẩn mặc định là IN (IEC61727). Cần chọn đúng tiêu chuẩn lưới địa phương để tránh báo lỗi ngắt kết nối.\n• SOC dừng sạc từ lưới mặc định là 95%.',
+          'Bước 4 (Giới hạn công suất & Chế độ · Sách 5.1 / 8.2 / 8.4.1.1):\n• Tự tiêu thụ: Ưu tiên Tải > Pin > Lưới (mặc định khuyến nghị).\n• Ưu tiên hòa lưới: Ưu tiên Tải > Lưới > Pin.\n• Ưu tiên dự phòng: Ưu tiên Pin > Tải > Lưới (sạc nhanh pin để dự phòng).\n• Điều khiển công suất: Chọn CT sensor và kiểm tra chiều mũi tên (Lưới → Biến tần).',
+          'Bước 5 (Pin lưu trữ · Sách 8.2 / 8.4.3 / 5.1.5):\n• Chọn đúng hãng pin lithium để đảm bảo giao tiếp BMS; gắn cảm biến NTC nếu dùng ắc quy axit-chì.\n• Chế độ dung lượng: Chọn SOC (%) cho lithium, Voltage (V) cho axit-chì.\n• Gợi ý: Đặt SOC dừng xả 20%–30% (mặc định 30%) để bảo vệ tuổi thọ pin; dung lượng >100Ah cho chế độ dự phòng BACKUP.',
+          'Bước 6 (Wi-Fi · Sách 8.2 / 9):\n• Chỉ hỗ trợ Wi-Fi 2.4GHz để theo dõi từ xa qua App và cập nhật phần mềm.',
+          'Bước 7 (Khởi động · Sách 5.2.1 / 7):\n• Xác nhận không có cảnh báo và LED xanh nhấp nháy, sau đó nhấn để bật biến tần.\n• Khi tắt nguồn để tháo dây, bắt buộc chờ ít nhất 10 phút.'
+        ]
+      }
+    };
+
+    function openLcdModal() {
+      document.getElementById('lcdModal').classList.remove('hidden');
+      setLcdStep(0);
+    }
+    function closeLcdModal() {
+      document.getElementById('lcdModal').classList.add('hidden');
+    }
+    function setLcdStep(n) {
+      currentLcdStep = n;
+      const L = lcdI18n[currentLang] || lcdI18n.en;
+      const pills = document.getElementById('lcdStepPills');
+      if (pills) {
+        pills.innerHTML = L.labels.map((l, i) => `
+          <button onclick="setLcdStep(${i})" class="shrink-0 px-2.5 py-1 rounded-lg text-xs font-bold border ${i === n ? 'bg-sky-500 text-slate-950 border-sky-400' : 'bg-slate-800 text-slate-300 border-slate-700'}">${l}</button>
+        `).join('');
+      }
+      const body = document.getElementById('lcdScreenBody');
+      const guide = document.getElementById('lcdGuideBox');
+      if (!body || !guide) return;
+
+      guide.textContent = L.guides[n] || L.guides[0];
+      guide.classList.add('whitespace-pre-line');
+
+      if (n === 0) {
+        // 1:1 复刻截图主界面：浅白底 + 橙圆逆变器 + 四角蓝方块(矢量图标) + 底部电源按钮 + 英文名称
+        body.innerHTML = `
+          <svg viewBox="0 0 500 260" class="w-full max-w-lg mx-auto h-auto">
+            <path d="M 110 65 L 185 65 L 185 105 L 220 105" stroke="#cbd5e1" stroke-width="10" fill="none" stroke-linejoin="round"/>
+            <path d="M 110 165 L 185 165 L 185 125 L 220 125" stroke="#cbd5e1" stroke-width="10" fill="none" stroke-linejoin="round"/>
+            <path d="M 390 65 L 315 65 L 315 105 L 280 105" stroke="#cbd5e1" stroke-width="10" fill="none" stroke-linejoin="round"/>
+            <path d="M 390 165 L 315 165 L 315 125 L 280 125" stroke="#cbd5e1" stroke-width="10" fill="none" stroke-linejoin="round"/>
+            <!-- PV (光伏板网格矢量图标) -->
+            <rect x="65" y="38" width="54" height="54" rx="12" fill="#3b5ea8"/>
+            <path d="M76 68 L82 52 L102 52 L108 68 Z" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+            <line x1="92" y1="52" x2="92" y2="68" stroke="#fff" stroke-width="1.5"/>
+            <line x1="79" y1="60" x2="105" y2="60" stroke="#fff" stroke-width="1.5"/>
+            <line x1="92" y1="68" x2="92" y2="76" stroke="#fff" stroke-width="2"/>
+            <line x1="84" y1="76" x2="100" y2="76" stroke="#fff" stroke-width="2"/>
+            <text x="92" y="108" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">PV</text>
+            <!-- Battery (绿色电量块矢量图标) -->
+            <rect x="65" y="138" width="54" height="54" rx="12" fill="#3b5ea8"/>
+            <rect x="78" y="155" width="28" height="20" rx="4" fill="#4ade80"/>
+            <rect x="106" y="161" width="4" height="8" rx="1" fill="#4ade80"/>
+            <text x="92" y="208" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Battery</text>
+            <!-- Inverter (橙色圆形机身) -->
+            <circle cx="250" cy="115" r="38" fill="#d9822b"/>
+            <rect x="236" y="96" width="28" height="36" rx="4" fill="#fff"/>
+            <rect x="241" y="103" width="18" height="10" fill="#d9822b"/>
+            <circle cx="244" cy="123" r="1.5" fill="#d9822b"/>
+            <circle cx="256" cy="123" r="1.5" fill="#d9822b"/>
+            <text x="250" y="170" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Inverter</text>
+            <!-- Grid (高压铁塔矢量图标) -->
+            <rect x="381" y="38" width="54" height="54" rx="12" fill="#3b5ea8"/>
+            <path d="M408 49 L398 78 M408 49 L418 78 M395 60 L421 60 M400 70 L416 70" stroke="#fff" stroke-width="2" stroke-linecap="round"/>
+            <text x="408" y="108" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Grid</text>
+            <!-- Load (房屋矢量图标) -->
+            <rect x="381" y="138" width="54" height="54" rx="12" fill="#3b5ea8"/>
+            <path d="M393 165 L408 151 L423 165 M398 164 L398 178 L418 178 L418 164" fill="none" stroke="#fff" stroke-width="2" stroke-linejoin="round"/>
+            <rect x="405" y="170" width="6" height="8" fill="#fff"/>
+            <text x="408" y="208" text-anchor="middle" fill="#475569" font-size="11" font-weight="700">Load</text>
+            <!-- 底部居中圆形电源按钮 -->
+            <g class="cursor-pointer" onclick="setLcdStep(1)">
+              <circle cx="250" cy="232" r="16" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2"/>
+              <path d="M250 223 L250 231 M244 226 A 8 8 0 1 0 256 226" fill="none" stroke="#64748b" stroke-width="2" stroke-linecap="round"/>
+            </g>
+          </svg>
+        `;
+      } else if (n === 1) {
+        body.innerHTML = `
+          <div class="max-w-sm mx-auto w-full text-center space-y-3">
+            <h4 class="font-bold text-slate-700">${L.pwdTitle}</h4>
+            <input id="lcdPwdInput" type="text" value="${lcdPwd}" oninput="lcdPwd=this.value" placeholder="${t('pwdPlaceholder')}" class="w-full px-3 py-2 border border-slate-300 rounded-lg text-center font-mono text-sm" />
+            <div class="flex gap-2 justify-center">
+              <button onclick="lcdPwd='';setLcdStep(1)" class="px-4 py-1.5 rounded-lg bg-slate-200 text-xs font-bold">${t('pwdClear')}</button>
+              <button onclick="verifyLcdPwd()" class="px-4 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">${t('pwdDone')}</button>
+            </div>
+            <div id="lcdPwdErr" class="text-xs text-rose-500 font-semibold"></div>
+          </div>
+        `;
+      } else if (n === 2) {
+        body.innerHTML = `<div class="max-w-md mx-auto w-full space-y-2 text-sm"><div class="flex justify-between p-2.5 bg-slate-100 rounded"><span>${L.date}</span><strong>29 Sep 2024</strong></div><div class="flex justify-between p-2.5 bg-slate-100 rounded"><span>${L.time}</span><strong>10:12</strong></div><div class="flex justify-between p-2.5 bg-slate-100 rounded"><span>${L.brightness}</span><strong>50%</strong></div></div>`;
+      } else if (n === 3) {
+        body.innerHTML = `
+          <div class="max-w-md mx-auto w-full space-y-3 text-sm">
+            <div class="flex items-center justify-between p-2.5 bg-slate-100 rounded">
+              <span>${L.stdCode}</span>
+              <select class="border border-slate-300 rounded px-2 py-1 text-xs font-bold bg-white">
+                <option selected>IN (IEC61727)</option>
+                <option>VDE-AR-N 4105</option>
+                <option>EN 50549</option>
+                <option>AS4777.2</option>
+              </select>
+            </div>
+            <div class="flex justify-between p-2.5 bg-slate-100 rounded"><span>${L.gridStopSoc}</span><strong>95%</strong></div>
+          </div>`;
+      } else if (n === 4) {
+        body.innerHTML = `
+          <div class="max-w-md mx-auto w-full space-y-3 text-sm">
+            <div class="flex items-center justify-between p-2.5 bg-slate-100 rounded">
+              <span>${L.workMode}</span>
+              <select onchange="setSysMode(this.value)" class="border border-slate-300 rounded px-2 py-1 text-xs font-bold bg-white">
+                <option value="self" ${sysMode==='self'?'selected':''}>${L.wmSelf}</option>
+                <option value="feed" ${sysMode==='feed'?'selected':''}>${L.wmFeed}</option>
+                <option value="backup" ${sysMode==='backup'?'selected':''}>${L.wmBack}</option>
+              </select>
+            </div>
+            <div class="flex justify-between p-2.5 bg-slate-100 rounded"><span>${L.powerCtrl}</span><strong>CT sensor</strong></div>
+          </div>`;
+      } else if (n === 5) {
+        body.innerHTML = `<div class="max-w-md mx-auto w-full space-y-2 text-sm"><div class="flex justify-between p-2.5 bg-slate-100 rounded"><span>${L.capMode}</span><strong>SOC</strong></div><div class="flex justify-between p-2.5 bg-slate-100 rounded"><span>${L.disStopSoc}</span><strong>30%</strong></div></div>`;
+      } else if (n === 6) {
+        body.innerHTML = `<div class="max-w-md mx-auto w-full space-y-2 text-sm"><div class="flex justify-between p-2.5 bg-slate-100 rounded"><span>${L.wifiSsid}</span><strong>Solar-Home</strong></div><div class="flex justify-between p-2.5 bg-slate-100 rounded"><span>${L.status}</span><strong class="text-emerald-600">${L.connected}</strong></div></div>`;
+      } else {
+        body.innerHTML = `<div class="max-w-md mx-auto w-full text-center space-y-3"><div class="text-sm font-bold text-emerald-600">${L.noAlarm}</div><button onclick="closeLcdModal();goStage(6)" class="w-full py-3 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm transition">${t('powerBtnStart')}</button></div>`;
+      }
+    }
+
+    function verifyLcdPwd() {
+      const L = lcdI18n[currentLang] || lcdI18n.en;
+      if (lcdPwd.trim().toLowerCase() === 'admin') {
+        setLcdStep(2);
+      } else {
+        const err = document.getElementById('lcdPwdErr');
+        if (err) err.textContent = L.pwdErr;
+      }
+    }
+
+    // ==================== Stage 1: 开箱清单 ====================
+    const packDataMap = {
+      zh: ['A. 混合逆变器主机 ×1', 'B. 壁挂安装支架 ×1', 'C. 用户手册 ×1', 'D. 电池接线鼻 (OT) ×2', 'E. PV 连接器 (MC4) ×2/2', 'F. 4-Pin RS485 端子 ×1', 'G. 5-Pin DI/DO 端子 ×1', 'H. M6 膨胀螺栓 ×3', 'I. M4 防盗/接地螺丝 ×2', 'J. M6 电池端子螺丝 ×2'],
+      en: ['A. Hybrid Inverter ×1', 'B. Mounting Bracket ×1', 'C. User Manual ×1', 'D. Battery Lug (OT) ×2', 'E. PV Connector (MC4) ×2/2', 'F. 4-Pin RS485 Terminal ×1', 'G. 5-Pin DI/DO Terminal ×1', 'H. M6 Expansion Bolt ×3', 'I. M4 Security/PE Screw ×2', 'J. M6 Battery Screw ×2'],
+      ar: ['A. العاكس الهجين ×1', 'B. حامل التثبيت ×1', 'C. دليل المستخدم ×1', 'D. طرف توصيل البطارية (OT) ×2', 'E. موصل PV (MC4) ×2/2', 'F. طرف 4-Pin RS485 ×1', 'G. طرف 5-Pin DI/DO ×1', 'H. مسمار تمدد M6 ×3', 'I. مسمار أمان/تأريض M4 ×2', 'J. مسمار بطارية M6 ×2'],
+      vi: ['A. Biến tần Hybrid ×1', 'B. Giá treo tường ×1', 'C. Sách hướng dẫn ×1', 'D. Đầu cốt ắc quy (OT) ×2', 'E. Đầu nối PV (MC4) ×2/2', 'F. Giắc 4-Pin RS485 ×1', 'G. Giắc 5-Pin DI/DO ×1', 'H. Bu lông nở M6 ×3', 'I. Ốc khóa/tiếp địa M4 ×2', 'J. Ốc cọc bình M6 ×2']
+    };
+    let packDone = new Array(10).fill(false);
+
+    function renderPacking() {
+      const el = document.getElementById('packingGrid');
+      if (!el) return;
+      const list = packDataMap[currentLang] || packDataMap.en;
+      el.innerHTML = list.map((item, idx) => `
+        <button onclick="togglePack(${idx})" class="flex items-center gap-3 p-3 rounded-xl border text-left text-xs sm:text-sm transition ${packDone[idx] ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-300 hover:border-slate-600'}">
+          <span class="w-5 h-5 rounded border flex items-center justify-center shrink-0 ${packDone[idx] ? 'bg-emerald-500 border-emerald-500 text-slate-950 font-bold' : 'border-slate-600'}">${packDone[idx] ? '✓' : ''}</span>
+          <span>${item}</span>
+        </button>
+      `).join('');
+    }
+    function togglePack(i) { packDone[i] = !packDone[i]; renderPacking(); updateOverallProgress(); }
+
+    // ==================== Stage 2: 底部端子 ====================
+    let activePort = 'PV';
+    const portInfo = {
+      PV: { title: 'PV1 / PV2 (MC4)', badge: 'DC INPUT', wire: '4–6 mm² PV1-F', strip: '4 ± 0.5 mm', breaker: '30A / 600V DC', volt: '70–450V (Max 500V)', note: { zh: 'PV+ (红) / PV- (黑)，严禁反接', en: 'PV+ (Red) / PV- (Black), check polarity', ar: 'PV+ (أحمر) / PV- (أسود)، تحقق من القطبية', vi: 'PV+ (Đỏ) / PV- (Đen), kiểm tra cực tính' } },
+      BAT: { title: 'BAT+ / BAT- (M6)', badge: '48V DC', wire: '3K/3.6K: 16–53.5 · 5K/6K: 35–53.5 mm²', strip: '12 ± 0.5 mm', breaker: '100–175A / 80V DC', volt: '40–60V DC', note: { zh: '扭矩：M6 3.0 N·m · 螺帽 5–6 N·m', en: 'Torque: M6 3.0 N·m · Nut 5–6 N·m', ar: 'العزم: M6 3.0 · الصامولة 5–6 نيوتن·متر', vi: 'Lực siết: M6 3.0 N·m · Đai ốc 5–6 N·m' } },
+      COM: { title: 'COM (BMS / CT / RS485)', badge: 'SIGNAL', wire: '0.12–0.2 mm²', strip: '7.5 ± 0.5 mm', breaker: '—', volt: 'CAN / RS485', note: { zh: '并机首尾机需将 SW1 拨至 ON', en: 'SW1 ON for Parallel #1 & #N', ar: 'ضع SW1 على ON عند التوازي', vi: 'Gạt SW1 ON cho máy #1 & #N' } },
+      WIFI: { title: 'WIFI / LAN / 4G', badge: 'OPTIONAL', wire: 'Plug-in Dongle', strip: '—', breaker: '—', volt: '5V', note: { zh: '取下防水盖后卡入听到咔哒声', en: 'Remove waterproof cover & click in', ar: 'أزل الغطاء المقاوم للماء وركب الوحدة', vi: 'Tháo nắp chống nước và cắm chặt' } },
+      BACKUP: { title: 'BACKUP (L / N / PE)', badge: 'EPS OUTPUT', wire: '8–10 mm²', strip: '10 ± 0.5 mm', breaker: '≥50A AC', volt: '220/230/240V AC', note: { zh: '扭矩：M4 1.2 N·m · 螺帽 5–6 N·m', en: 'Torque: M4 1.2 N·m · Nut 5–6 N·m', ar: 'العزم: M4 1.2 · الصامولة 5–6 نيوتن·متر', vi: 'Lực siết: M4 1.2 N·m · Đai ốc 5–6 N·m' } },
+      GRID: { title: 'GRID / GEN', badge: 'AC I/O', wire: 'GRID: 8–10 · GEN: 5.3–6 mm²', strip: '10 ± 0.5 mm', breaker: '≥50A AC', volt: '176–264V AC', note: { zh: '扭矩：M4 1.2 N·m · 螺帽 7–8 N·m', en: 'Torque: M4 1.2 N·m · Nut 7–8 N·m', ar: 'العزم: M4 1.2 · الصامولة 7–8 نيوتن·متر', vi: 'Lực siết: M4 1.2 N·m · Đai ốc 7–8 N·m' } },
+      PE: { title: 'PE Grounding (M4)', badge: 'SAFETY', wire: '≥10 mm² (Green-Yellow)', strip: 'OT8-4', breaker: '—', volt: 'Earth', note: { zh: '扭矩：M4 1.2 N·m，务必可靠接地', en: 'Torque: M4 1.2 N·m, reliable earth required', ar: 'العزم: M4 1.2 نيوتن·متر، تأريض موثوق', vi: 'Lực siết: M4 1.2 N·m, tiếp địa chắc chắn' } }
+    };
+
+    function showPort(key) {
+      activePort = key;
+      const p = portInfo[key] || portInfo.PV;
+      const lbl = {
+        zh: { w: '线径', s: '剥线', b: '断路器', v: '电压范围', n: 'PINOUT / 极性提示' },
+        en: { w: 'Wire Size', s: 'Strip', b: 'Breaker', v: 'Voltage', n: 'PINOUT / Note' },
+        ar: { w: 'مقاس السلك', s: 'التعرية', b: 'القاطع', v: 'الجهد', n: 'ملاحظات التوصيل' },
+        vi: { w: 'Cỡ dây', s: 'Tuốt dây', b: 'Aptomat', v: 'Điện áp', n: 'PINOUT / Lưu ý' }
+      }[currentLang] || { w: 'Wire Size', s: 'Strip', b: 'Breaker', v: 'Voltage', n: 'PINOUT / Note' };
+      const el = document.getElementById('portCard');
+      if (!el) return;
+      el.innerHTML = `
+        <div>
+          <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/15 border border-amber-500/40 text-amber-300 mb-2">${p.badge}</span>
+          <h3 class="text-xl font-extrabold mb-4">${p.title}</h3>
+          <div class="grid grid-cols-2 gap-3 text-xs">
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400 mb-1">${lbl.w}</div><div class="font-bold text-slate-100">${p.wire}</div></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400 mb-1">${lbl.s}</div><div class="font-bold text-slate-100">${p.strip}</div></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400 mb-1">${lbl.b}</div><div class="font-bold text-slate-100">${p.breaker}</div></div>
+            <div class="p-3 rounded-xl bg-slate-900 border border-slate-800"><div class="text-slate-400 mb-1">${lbl.v}</div><div class="font-bold text-slate-100">${p.volt}</div></div>
+          </div>
+          <div class="mt-3 p-3 rounded-xl bg-slate-900 border border-slate-800 text-xs">
+            <div class="text-slate-400 mb-1">${lbl.n}</div>
+            <div class="font-semibold text-sky-300">${p.note[currentLang] || p.note.en}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== Stage 3: 8 步接线向导 ====================
+    let currentWiz = 0;
+    const wizStepsMap = {
+      zh: [
+        { label: '1. PE 接地', spec: '≥10 mm² · M4 · 1.2 N·m', desc: '将 OT8-4 黄绿接地线可靠拧紧至机身右侧接地螺丝' },
+        { label: '2. 拆开面盖', spec: '3×M4 · 1.2 N·m', desc: '使用十字螺丝刀卸下底部接线仓盖板 3 颗 M4 螺丝' },
+        { label: '3. GRID 并网', spec: '8–10 mm² · 1.2 / 7–8 N·m', desc: '压接 L/N/PE 管型端子，穿入防水格兰头并拧紧' },
+        { label: '4. BACKUP 备电', spec: '8–10 mm² · 1.2 / 5–6 N·m', desc: '连接重要负载 (EPS) 输出端 L / N / PE' },
+        { label: '5. GEN 发电机', spec: '5.3–6 mm² · 1.2 / 7–8 N·m', desc: '连接发电机或智能负载 L / N 接线端子' },
+        { label: '6. BAT 电池', spec: '16–53.5 mm² · M6 3.0 N·m', desc: 'BAT+ 红 / BAT- 黑压接 OT 端子并套热缩管' },
+        { label: '7. PV 光伏', spec: '4–6 mm² PV1-F · MC4', desc: '插接前用万用表确认正负极性及开路电压 < 500V' },
+        { label: '8. COM 通信', spec: 'CT / BMS / RS485 / PARAL', desc: 'CT 箭头指向逆变器 · BMS 第 4/5 脚为 CAN 通信' }
+      ],
+      en: [
+        { label: '1. PE Earth', spec: '≥10 mm² · M4 · 1.2 N·m', desc: 'OT8-4 Green-Yellow wire to side PE screw' },
+        { label: '2. Cover', spec: '3×M4 · 1.2 N·m', desc: 'Remove bottom wiring cover screws' },
+        { label: '3. GRID', spec: '8–10 mm² · 1.2 / 7–8 N·m', desc: 'L / N / PE ferrule crimping & gland tighten' },
+        { label: '4. BACKUP', spec: '8–10 mm² · 1.2 / 5–6 N·m', desc: 'EPS Critical Load output (L / N / PE)' },
+        { label: '5. GEN', spec: '5.3–6 mm² · 1.2 / 7–8 N·m', desc: 'Generator / Smart Load L / N input' },
+        { label: '6. BAT', spec: '16–53.5 mm² · M6 3.0 N·m', desc: 'BAT+ (Red) / BAT- (Black) with heat-shrink' },
+        { label: '7. PV', spec: '4–6 mm² PV1-F · MC4', desc: 'Verify polarity & Voc < 500V before Click' },
+        { label: '8. COM', spec: 'CT / BMS / RS485 / PARAL', desc: 'CT arrow: Grid → Inverter · BMS Pin 4/5 CAN' }
+      ],
+      ar: [
+        { label: '1. التأريض PE', spec: '≥10 mm² · M4 · 1.2 N·m', desc: 'توصيل سلك التأريض الأصفر-الأخضر بالطرف الجانبي' },
+        { label: '2. الغطاء', spec: '3×M4 · 1.2 N·m', desc: 'فك مسامير الغطاء السفلي للأسلاك' },
+        { label: '3. الشبكة GRID', spec: '8–10 mm² · 1.2 / 7–8 N·m', desc: 'توصيل L / N / PE وشد صامولة العزل' },
+        { label: '4. الاحتياطي BACKUP', spec: '8–10 mm² · 1.2 / 5–6 N·m', desc: 'مخرج الأحمال الحرجة (L / N / PE)' },
+        { label: '5. المولد GEN', spec: '5.3–6 mm² · 1.2 / 7–8 N·m', desc: 'مدخل المولد أو الحمل الذكي L / N' },
+        { label: '6. البطارية BAT', spec: '16–53.5 mm² · M6 3.0 N·m', desc: 'BAT+ (أحمر) / BAT- (أسود) مع عازل حراري' },
+        { label: '7. الألواح PV', spec: '4–6 mm² PV1-F · MC4', desc: 'تحقق من القطبية والجهد < 500V قبل التوصيل' },
+        { label: '8. الاتصال COM', spec: 'CT / BMS / RS485', desc: 'سهم CT نحو العاكس · BMS Pin 4/5 CAN' }
+      ],
+      vi: [
+        { label: '1. Tiếp địa PE', spec: '≥10 mm² · M4 · 1.2 N·m', desc: 'Nối dây vàng-xanh OT8-4 vào ốc tiếp địa bên hông' },
+        { label: '2. Mở nắp', spec: '3×M4 · 1.2 N·m', desc: 'Tháo 3 ốc M4 của nắp hộp đấu dây phía dưới' },
+        { label: '3. Hòa lưới GRID', spec: '8–10 mm² · 1.2 / 7–8 N·m', desc: 'Bấm đầu cốt L/N/PE và siết chặt ốc siết cáp' },
+        { label: '4. Dự phòng BACKUP', spec: '8–10 mm² · 1.2 / 5–6 N·m', desc: 'Ngõ ra tải ưu tiên (EPS) L / N / PE' },
+        { label: '5. Máy phát GEN', spec: '5.3–6 mm² · 1.2 / 7–8 N·m', desc: 'Ngõ vào máy phát hoặc tải thông minh L / N' },
+        { label: '6. Pin BAT', spec: '16–53.5 mm² · M6 3.0 N·m', desc: 'BAT+ (Đỏ) / BAT- (Đen) bọc ống co nhiệt' },
+        { label: '7. PV Năng lượng', spec: '4–6 mm² PV1-F · MC4', desc: 'Đo kiểm cực tính & Voc < 500V trước khi cắm' },
+        { label: '8. Giao tiếp COM', spec: 'CT / BMS / RS485', desc: 'Mũi tên CT hướng về biến tần · BMS Pin 4/5 CAN' }
+      ]
+    };
+
+    function renderWizard() {
+      const tabs = document.getElementById('wizTabs');
+      const body = document.getElementById('wizBody');
+      const cnt = document.getElementById('wizCounter');
+      if (!tabs || !body) return;
+      const wizSteps = wizStepsMap[currentLang] || wizStepsMap.en;
+      tabs.innerHTML = wizSteps.map((s, i) => `
+        <button onclick="currentWiz=${i};renderWizard()" class="shrink-0 px-3 py-1.5 rounded-xl border text-xs font-bold transition ${i === currentWiz ? 'bg-sky-500/20 border-sky-400 text-sky-300' : 'bg-slate-900 border-slate-700 text-slate-400'}">${s.label}</button>
+      `).join('');
+      const s = wizSteps[currentWiz];
+      if (cnt) cnt.textContent = `${currentWiz + 1} / 8`;
+      const lblTerm = { zh: '端子', en: 'Terminal', ar: 'الطرف', vi: 'Đầu cốt' }[currentLang] || 'Terminal';
+      body.innerHTML = `
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5 items-center">
+          <svg viewBox="0 0 360 120" class="w-full h-auto bg-slate-900 rounded-xl border border-slate-800">
+            <rect x="20" y="25" width="90" height="14" fill="#f97316"/>
+            <rect x="20" y="53" width="90" height="14" fill="#38bdf8"/>
+            <rect x="20" y="81" width="90" height="14" fill="#eab308"/>
+            <rect x="110" y="23" width="32" height="18" rx="3" fill="#e2e8f0"/>
+            <rect x="110" y="51" width="32" height="18" rx="3" fill="#e2e8f0"/>
+            <rect x="110" y="79" width="32" height="18" rx="3" fill="#e2e8f0"/>
+            <rect x="175" y="18" width="165" height="84" rx="14" fill="#0b1120" stroke="#38bdf8" stroke-width="2"/>
+            <text x="257" y="50" text-anchor="middle" fill="#38bdf8" font-size="13" font-weight="800">${s.label}</text>
+            <text x="257" y="76" text-anchor="middle" fill="#34d399" font-size="10.5" font-weight="700">${lblTerm}: ${s.spec}</text>
+          </svg>
+          <div>
+            <h3 class="text-lg font-bold mb-2">${s.label}</h3>
+            <div class="inline-block px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold mb-3">${s.spec}</div>
+            <p class="text-sm text-slate-300">${s.desc}</p>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==================== Stage 4: 检查核验 ====================
+    const inspTexts = {
+      zh: ['1. 逆变器已在墙面挂板安装牢固', '2. 四周散热空间充足，无杂物覆盖', '3. 现场便于日常操作与维护', '4. 所有交流/直流/通信接线正确且紧固', '5. 万用表确认无短路、断路或接反', '6. 所有防水格兰头螺帽已按扭矩拧紧', '7. 空置接口已使用密封塞封堵', '8. 安全警告标签完整清晰无遮挡', '9. 电压与频率参数符合手册范围'],
+      en: ['1. Inverter firmly mounted on bracket', '2. Sufficient clearance for cooling', '3. Easy access for operation & maintenance', '4. AC/DC/COM wiring correct and tight', '5. Multimeter verified no short/reverse', '6. Waterproof gland nuts tightened', '7. Unused ports properly sealed', '8. Safety warning labels intact', '9. Voltage & frequency within spec'],
+      ar: ['1. العاكس مثبت بإحكام على الحامل', '2. مساحة تهوية كافية حول الجهاز', '3. سهولة الوصول للتشغيل والصيانة', '4. توصيلات AC/DC/COM صحيحة ومحكمة', '5. التحقق بالملتيميتر من عدم وجود قصر أو عكس قطبية', '6. صواميل العزل المقاومة للماء مشدودة', '7. المنافذ غير المستخدمة مغلقة بإحكام', '8. ملصقات التحذير سليمة وواضحة', '9. الجهد والتردد ضمن النطاق المطلوب'],
+      vi: ['1. Biến tần được lắp chắc chắn trên giá treo', '2. Đủ không gian tản nhiệt xung quanh', '3. Thuận tiện cho vận hành và bảo trì', '4. Đấu dây AC/DC/COM chính xác và chặt chẽ', '5. Đồng hồ vạn năng xác nhận không ngắn mạch/ngược cực', '6. Đã siết chặt các ốc siết cáp chống nước', '7. Các cổng trống đã được bịt kín', '8. Nhãn cảnh báo an toàn còn nguyên vẹn', '9. Điện áp và tần số đúng tiêu chuẩn']
+    };
+    let inspDone = new Array(9).fill(false);
+
+    const meterItemsMap = {
+      zh: [
+        { label: 'PV 光伏电压', val: '360.0 V DC', range: '70–500V DC' },
+        { label: '电池电压', val: '51.2 V DC', range: '40–60V DC' },
+        { label: '市电电压', val: '230.0 V AC', range: '176–264V AC' },
+        { label: '电网频率', val: '50.0 Hz', range: '50/60 Hz' }
+      ],
+      en: [
+        { label: 'PV Voltage', val: '360.0 V DC', range: '70–500V DC' },
+        { label: 'Battery', val: '51.2 V DC', range: '40–60V DC' },
+        { label: 'Grid AC', val: '230.0 V AC', range: '176–264V AC' },
+        { label: 'Frequency', val: '50.0 Hz', range: '50/60 Hz' }
+      ],
+      ar: [
+        { label: 'جهد الألواح PV', val: '360.0 V DC', range: '70–500V DC' },
+        { label: 'البطارية', val: '51.2 V DC', range: '40–60V DC' },
+        { label: 'جهد الشبكة', val: '230.0 V AC', range: '176–264V AC' },
+        { label: 'التردد', val: '50.0 Hz', range: '50/60 Hz' }
+      ],
+      vi: [
+        { label: 'Điện áp PV', val: '360.0 V DC', range: '70–500V DC' },
+        { label: 'Ắc quy / Pin', val: '51.2 V DC', range: '40–60V DC' },
+        { label: 'Điện lưới AC', val: '230.0 V AC', range: '176–264V AC' },
+        { label: 'Tần số', val: '50.0 Hz', range: '50/60 Hz' }
+      ]
+    };
+    let meterDone = new Array(4).fill(false);
+
+    function renderInspection() {
+      const list = inspTexts[currentLang] || inspTexts.en;
+      const el = document.getElementById('inspList');
+      if (el) {
+        el.innerHTML = list.map((txt, i) => `
+          <button onclick="inspDone[${i}]=!inspDone[${i}];renderInspection();updateOverallProgress()" class="w-full flex items-center gap-3 p-3 rounded-xl border text-left text-xs sm:text-sm transition ${inspDone[i] ? 'bg-emerald-950/40 border-emerald-500/50 text-emerald-200' : 'bg-slate-950 border-slate-800 text-slate-300'}">
+            <span class="w-5 h-5 rounded border flex items-center justify-center shrink-0 ${inspDone[i] ? 'bg-emerald-500 border-emerald-500 text-slate-950 font-bold' : 'border-slate-600'}">${inspDone[i] ? '✓' : ''}</span>
+            <span>${txt}</span>
+          </button>
+        `).join('');
+      }
+      const mg = document.getElementById('meterGrid');
+      const meterItems = meterItemsMap[currentLang] || meterItemsMap.en;
+      if (mg) {
+        mg.innerHTML = meterItems.map((m, i) => `
+          <button onclick="meterDone[${i}]=!meterDone[${i}];renderInspection();updateOverallProgress()" class="p-3 rounded-xl border text-left transition ${meterDone[i] ? 'bg-emerald-950/40 border-emerald-500' : 'bg-slate-950 border-slate-800'}">
+            <div class="text-xs text-slate-400">${m.label} (${m.range})</div>
+            <div class="text-lg font-extrabold text-amber-300 my-1">${m.val}</div>
+            <div class="text-xs font-bold ${meterDone[i] ? 'text-emerald-400' : 'text-sky-400'}">${meterDone[i] ? t('ok') : t('tapConfirm')}</div>
+          </button>
+        `).join('');
+      }
+      const allOk = inspDone.every(Boolean) && meterDone.every(Boolean);
+      const gate = document.getElementById('safeGate');
+      if (gate) {
+        gate.className = `p-4 rounded-xl border text-sm font-bold text-center ${allOk ? 'bg-emerald-950/50 border-emerald-500 text-emerald-300' : 'bg-amber-950/30 border-amber-500/40 text-amber-300'}`;
+        gate.textContent = allOk ? t('gateOk') : t('gateLock');
+      }
+    }
+
+    // ==================== Stage 5: 开关机顺序 ====================
+    let powerMode = 'up';
+    let seqIdx = 0;
+    const seqMap = {
+      zh: {
+        up: ['1. 合上 PV 断路器', '2. 合上电池断路器', '3. 合上 AC 并网断路器', '4. 合上 BACKUP 断路器', '5. 长按开关机键 5 秒'],
+        down: ['1. 长按开关机键 5 秒关机', '2. 断开 BACKUP 断路器', '3. 断开 AC 并网断路器', '4. 断开电池断路器', '5. 断开 PV 断路器'],
+        hintUp: '请按 1 → 5 顺序依次点击完成合闸开机',
+        hintDown: '关机后需等待至少 10 分钟方可触碰内部端子'
+      },
+      en: {
+        up: ['1. PV Breaker ON', '2. Battery Breaker ON', '3. AC Breaker ON', '4. BACKUP Breaker ON', '5. Hold ON/OFF 5s'],
+        down: ['1. Hold ON/OFF 5s', '2. BACKUP Breaker OFF', '3. AC Breaker OFF', '4. Battery Breaker OFF', '5. PV Breaker OFF'],
+        hintUp: 'Tap 1 → 5 in order to power on',
+        hintDown: 'Wait at least 10 minutes after shutdown'
+      },
+      ar: {
+        up: ['1. تشغيل قاطع PV', '2. تشغيل قاطع البطارية', '3. تشغيل قاطع AC', '4. تشغيل قاطع BACKUP', '5. اضغط زر التشغيل 5 ثوانٍ'],
+        down: ['1. اضغط زر الإيقاف 5 ثوانٍ', '2. فصل قاطع BACKUP', '3. فصل قاطع AC', '4. فصل قاطع البطارية', '5. فصل قاطع PV'],
+        hintUp: 'اضغط بالترتيب من 1 إلى 5 للتشغيل',
+        hintDown: 'انتظر 10 دقائق على الأقل بعد الإيقاف'
+      },
+      vi: {
+        up: ['1. Bật aptomat PV', '2. Bật aptomat Pin', '3. Bật aptomat AC', '4. Bật aptomat BACKUP', '5. Nhấn giữ nút nguồn 5s'],
+        down: ['1. Nhấn giữ nút nguồn 5s', '2. Tắt aptomat BACKUP', '3. Tắt aptomat AC', '4. Tắt aptomat Pin', '5. Tắt aptomat PV'],
+        hintUp: 'Nhấn theo thứ tự 1 → 5 để bật nguồn',
+        hintDown: 'Đợi ít nhất 10 phút sau khi tắt nguồn'
+      }
+    };
+
+    function setPowerMode(m) {
+      powerMode = m;
+      seqIdx = 0;
+      renderBreakers();
+    }
+    function renderBreakers() {
+      const S = seqMap[currentLang] || seqMap.en;
+      const steps = powerMode === 'up' ? S.up : S.down;
+      const el = document.getElementById('breakerSeq');
+      const hint = document.getElementById('powerHint');
+      if (hint) hint.textContent = powerMode === 'up' ? S.hintUp : S.hintDown;
+      if (el) {
+        el.innerHTML = steps.map((s, i) => `
+          <button onclick="clickSeq(${i})" class="p-4 rounded-xl border text-center transition ${i < seqIdx ? 'bg-emerald-950/40 border-emerald-500 text-emerald-300' : i === seqIdx ? 'bg-sky-500/15 border-sky-400 text-sky-200 ring-2 ring-sky-400/30' : 'bg-slate-950 border-slate-800 text-slate-500'}">
+            <div class="text-xs font-bold">${s}</div>
+          </button>
+        `).join('');
+      }
+    }
+    function clickSeq(i) {
+      if (i === seqIdx) { seqIdx++; renderBreakers(); }
+    }
+
+    // ==================== Stage 6: 系统总览能量流 ====================
+    let sysMode = 'self';
+    const sysBreakers = { pv: true, ac: true, bat: true, backup: true, gen: false };
+
+    function setSysMode(m) {
+      sysMode = m;
+      const ids = { self: 'modeSelf', feed: 'modeFeed', backup: 'modeBack', offgrid: 'modeOff' };
+      Object.entries(ids).forEach(([k, id]) => {
+        const b = document.getElementById(id);
+        if (b) b.className = `px-3 py-1.5 rounded-xl border text-xs font-bold transition ${k === m ? 'border-sky-400 bg-sky-500/20 text-sky-300' : 'border-slate-700 bg-slate-800 text-slate-300'}`;
+      });
+      const invTxt = document.getElementById('invModeText');
+      if (invTxt) invTxt.textContent = m === 'self' ? 'Self-Use' : m === 'feed' ? 'Feed-in' : m === 'backup' ? 'Backup' : 'Off-Grid';
+      updateSysFlow();
+    }
+
+    function toggleSysBreaker(k) {
+      sysBreakers[k] = !sysBreakers[k];
+      const map = { pv: ['brkPvBox', 'brkPvTxt'], ac: ['brkAcBox', 'brkAcTxt'], bat: ['brkBatBox', 'brkBatTxt'], backup: ['brkBackBox', 'brkBackTxt'], gen: ['brkGenBox', 'brkGenTxt'] };
+      const [boxId, txtId] = map[k];
+      const box = document.getElementById(boxId);
+      const txt = document.getElementById(txtId);
+      if (box && txt) {
+        box.setAttribute('fill', sysBreakers[k] ? '#064e3b' : '#450a0a');
+        box.setAttribute('stroke', sysBreakers[k] ? '#10b981' : '#ef4444');
+        txt.textContent = sysBreakers[k] ? 'ON' : 'OFF';
+        txt.setAttribute('fill', sysBreakers[k] ? '#6ee7b7' : '#fca5a5');
+      }
+      updateSysFlow();
+    }
+
+    function updateSysFlow() {
+      const setOpacity = (id, on) => { const e = document.getElementById(id); if (e) e.style.opacity = on ? '1' : '0.1'; };
+      setOpacity('pathPvFlow', sysBreakers.pv);
+      setOpacity('pathGridFlow', sysBreakers.ac && sysMode !== 'offgrid');
+      setOpacity('pathBatFlow', sysBreakers.bat);
+      setOpacity('pathBackFlow', sysBreakers.backup);
+      setOpacity('pathGenFlow', sysBreakers.gen);
+
+      document.getElementById('lblPvKw').textContent = sysBreakers.pv ? '4.60 kW' : '0.00 kW';
+      document.getElementById('lblGridKw').textContent = (sysBreakers.ac && sysMode !== 'offgrid') ? (sysMode === 'feed' ? '2.40 kW ↑' : '1.00 kW ↓') : '0.00 kW';
+      document.getElementById('lblBatKw').textContent = sysBreakers.bat ? '2.04 kW · 78%' : 'OFF';
+      document.getElementById('lblLoadKw').textContent = sysBreakers.backup ? '1.56 kW' : '0.00 kW';
+      document.getElementById('lblGenKw').textContent = sysBreakers.gen ? '1.80 kW' : '0.00 kW';
+    }
+
+    // ==================== 进度与重置 ====================
+    function updateOverallProgress() {
+      const done = packDone.filter(Boolean).length + inspDone.filter(Boolean).length + meterDone.filter(Boolean).length;
+      const total = packDone.length + inspDone.length + meterDone.length;
+      const pct = Math.round((done / total) * 100);
+      document.getElementById('overallBar').style.width = pct + '%';
+      document.getElementById('overallPct').textContent = pct + '%';
+    }
+    function resetAllProgress() {
+      packDone.fill(false);
+      inspDone.fill(false);
+      meterDone.fill(false);
+      seqIdx = 0;
+      lcdPwd = '';
+      renderPacking();
+      renderInspection();
+      renderBreakers();
+      updateOverallProgress();
+    }
+
+    // ==================== 初始化 ====================
+    goStage(6);
+    renderPacking();
+    renderWizard();
+    renderInspection();
+    renderBreakers();
+    setSysMode('self');
+    updateOverallProgress();
+    showPort('PV');
+  </script>
+</body>
+</html>
