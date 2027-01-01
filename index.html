@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Senergy · Installation & commissioning</title>
-<link rel="preload" href="./guide74.js" as="script"><link rel="preload" href="./style74.css" as="style">
+<link rel="preload" href="./guide74.js?r=2" as="script"><link rel="preload" href="./style74.css?r=2" as="style">
 <body style="margin:0"><main style="font:16px system-ui;color:#153952;display:grid;justify-items:center;align-content:center;height:90vh;gap:12px"><b style="font-size:28px;color:#0067bd">Senergy</b>Installation &amp; commissioning<progress></progress></main>
 <script>
 (async()=>{
@@ -7,7 +7,7 @@
  const r=await fetch('./media73.txt');if(!r.ok)throw Error(r.status)
  let s=await r.text(),i=s.indexOf('const tr63=')
  if(i<10000000||!s.includes('const books='))throw Error('assets')
- let html=s.slice(0,i).replace('</head>','<link rel="stylesheet" href="./style74.css"></head>')+'<\/script><script src="./guide74.js"><\/script></body></html>'
+ let html=s.slice(0,i).replace('V7.3','V7.4').replace('</head>','<link rel="stylesheet" href="./style74.css?r=2"></head>')+'<\/script><script src="./guide74.js?r=2"><\/script></body></html>'
  document.open();document.write(html);document.close()
  }catch(e){document.querySelector('main').innerHTML='<b>Senergy</b><button onclick="location.reload()">↻ Retry</button>'}
 })()

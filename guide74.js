@@ -1723,6 +1723,7 @@ function baseRender70(){
  add63();let a=$('.rail .on');if(a)a.parentElement.scrollLeft+=a.getBoundingClientRect().left+a.offsetWidth/2-innerWidth/2
  if(route==='report')bindSign();if(method)preload63()
 }
+document.title='Senergy · Installation & commissioning | V7.4'
 function file73(i,page=1){
  const [file,title,sub,total]=libraryItems73()[i]
  return `<button class="doc73 doc74" onclick="read74(${i},${page||1})"><em>${i===2?'SOP':'PDF'}</em><span><b>${title}</b><small>${sub} · ${page>1?'p. '+page:total+' pp.'}</small></span>›</button>`
@@ -1768,7 +1769,7 @@ async function read74(i,page){
 }
 function frame74(html,multi){
  if(multi)html=html.replace(/if\(S\.guide&&n!==7&&n>unlocked\(\)\)n=unlocked\(\);/g,'').replace(/S\.guide&&/g,'false&&')
- return html.replace('</head>','<link rel="stylesheet" href="./style74.css"></head>')
+ return html.replace('</head>','<link rel="stylesheet" href="./style74.css?r=2"></head>')
 }
 function motion74(root,pro,initial,settings,redraw){
  const q=k=>root.querySelector(k),doc=root.ownerDocument
@@ -1784,6 +1785,10 @@ function motion74(root,pro,initial,settings,redraw){
  g.classList.add('sun74');pv.style.overflow='visible'
  }
  ac?.classList.add('tower74')
+ if(ac&&!ac.querySelector('.spark74')){
+ const d=pro?'M846 48H794M779 48H727':'M102 19H8M95 37H15'
+ ac.insertAdjacentHTML('beforeend','<path class="spark74" fill="none" pointer-events="none" stroke="#00bdff" stroke-linecap="round" stroke-width="4" d="'+d+'"/>')
+ }
  const host=q('.host67')
  root.querySelector('.play74')?.remove()
  let bar=doc.createElement('div');bar.className='play74'
@@ -1801,7 +1806,7 @@ function motion74(root,pro,initial,settings,redraw){
  if(star){
  star.style.animationPlayState=run||!d.pv?'paused':'running'
  star.style.opacity=s.pv&&(!run||s.day74>0)?'1':'0'
- if(run){star.style.animation='none';star.style.transform='translate('+((phase*1.5-.5)*58)+'px,'+(7-13*s.day74)+'px)'}
+ if(run){star.style.animation='none';star.style.transform='translate('+((phase*1.5-.5)*58)+'px,'+(4-9*s.day74)+'px)'}
  else if(star.style.transform){star.style.animation='';star.style.transform=''}
  }
  if(ac){ac.classList.toggle('live74',!!d.ac);ac.classList.toggle('export74',d.ac<0);ac.classList.toggle('idle74',s.ac&&!d.ac)}
@@ -1816,11 +1821,11 @@ function stage74(w,multi,n){
  if(n===9){
  let a=area.querySelector('.stageArt73')
  if(a){a.innerHTML='<div class="meter74"><img src="'+books.tool12+'" alt=""><div><b>PE · PV ± · BAT ±<br>GRID · BACKUP</b><div>'+['PV','BAT','GRID','Hz'].map((k,i)=>'<button onclick="parent.demo63('+i+')">▷ '+k+'</button>').join('')+'</div></div></div>'
- area.querySelectorAll('button').forEach(b=>{if(b.textContent.includes('PV · BAT · GRID')||/^‹/.test(b.textContent.trim()))b.hidden=true})}
+ doc.querySelectorAll('button').forEach(b=>{if(/PV.*BAT.*GRID.*Hz/.test(b.textContent)&&!b.closest('.foot')){let box=b.parentElement;(box.childElementCount===1&&box.matches('.card,.box,.stack')?box:b).style.setProperty('display','none','important')}else if(area.contains(b)&&/^‹/.test(b.textContent.trim()))b.hidden=true})}
  }
  if(n===1){
  let bar=doc.createElement('div');bar.className='signals74'
- bar.innerHTML='<button onclick="parent.signals74(0)">▷ PARAL · SW1</button><button onclick="parent.signals74(1)">▷ CT · RS485 · BMS</button>'
+ bar.innerHTML='<button onclick="parent.signals74(0)">▷ PARAL · SW1</button><button onclick="parent.signals74(1)">▷ '+(cfg.meter==='CT'?'CT':'RS485')+' · BMS</button>'
  let board=doc.querySelector('.board');if(board)board.after(bar);else area.prepend(bar)
  }
  if(n===0)for(let img of area.querySelectorAll('img')){for(let [old,k] of [[17,12],[18,14]])if(img.getAttribute('src')===books['tool'+old]){img.src=books['tool'+k];img.alt=T(toolList[k])}}
@@ -1833,7 +1838,7 @@ function signals74(idx){
  let inv=(x,y,name,on)=>`<g transform="translate(${x} ${y})"><rect width="158" height="90" rx="10" fill="#1e3c59" stroke="#68839c"/><text x="79" y="21">INV ${name}</text>${['PARAL1','PARAL2'].map((s,i)=>`<text x="${42+i*74}" y="43" font-size="12">${s}</text><rect x="${22+i*74}" y="51" width="40" height="30" rx="4" fill="#071c2d" stroke="#7794ab"/><path d="M${27+i*74} 57h31" stroke="#fac56c" stroke-width="8" stroke-dasharray="2 2"/>`).join('')}<text x="79" y="117" fill="${on?'#50edd4':'#c1cedc'}">SW1 · ${on?'ON':'OFF'}</text></g>`
  let p=par?inv(16,14,j+2,j+2===n)+inv(246,14,j+1,j===0)+'<path d="M132 95V160Q132 189 162 189H258Q288 189 288 160V95" stroke="#4fd5ef" stroke-width="9" fill="none" class="cable74"/>'+[132,288].map(x=>'<g class="end74"><rect x="'+(x-15)+'" y="73" width="30" height="36" rx="4" fill="#a5e6f8"/><path d="M'+(x-12)+' 81h25" stroke="#ebaf40" stroke-width="11" stroke-dasharray="2 2"/></g>').join(''):plug72(k)
  let wrap=d.querySelector('.sig74')
- wrap.innerHTML='<nav>'+names.map((s,i)=>'<button aria-pressed="'+(idx===i)+'">'+s+'</button>').join('')+'</nav><svg viewBox="0 0 420 242" fill="white" font-weight="600" text-anchor="middle">'+p+'</svg><strong>'+(par?'INV '+(j+1)+' · PARAL1 ↔ PARAL2 · INV '+(j+2):ct?'CT → CT':k==='BMS'?'BAT · BMS ↔ BMS':'Meter ↔ RS485')+'</strong><nav><button>↻</button><button>Ⅱ</button>'+(par&&n>2?'<button>‹</button><b>'+(j+1)+' / '+(n-1)+'</b><button>›</button>':'')+'<button>▤ SOP</button></nav>'
+ wrap.innerHTML='<nav>'+names.map((s,i)=>'<button aria-pressed="'+(idx===i)+'">'+s+'</button>').join('')+'</nav><svg viewBox="0 0 420 242" fill="white" font-weight="600" text-anchor="middle">'+p+'</svg><strong>'+(par?'INV '+(j+2)+' · PARAL2 ↔ PARAL1 · INV '+(j+1):ct?'CT → CT':k==='BMS'?'BAT · BMS ↔ BMS':'Meter ↔ RS485')+'</strong><nav><button>↻</button><button>Ⅱ</button>'+(par&&n>2?'<button>‹</button><b>'+(j+1)+' / '+(n-1)+'</b><button>›</button>':'')+'<button>▤ SOP</button></nav>'
  let b=wrap.querySelectorAll('button')
  names.forEach((_,i)=>b[i].onclick=()=>{idx=i;paint()})
  b[3].onclick=paint;b[4].onclick=()=>{let svg=wrap.querySelector('svg'),paused=svg.animationsPaused();svg[paused?'unpauseAnimations':'pauseAnimations']();svg.getAnimations({subtree:true}).forEach(x=>paused?x.play():x.pause());b[4].textContent=paused?'Ⅱ':'▷'}
